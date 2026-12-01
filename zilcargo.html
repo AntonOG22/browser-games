@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZilCargo</title>
+  <style>
+    html, body { height: 100%; margin: 0; background: #111; color: white; font: 16px system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; }
+    header { display: flex; justify-content: flex-end; padding: 6px 12px; }
+    header a { padding: 9px 16px; border-radius: 999px; background: linear-gradient(90deg, #00e5a8, #ffd23f); color: #04201a; font-weight: 800; text-decoration: none; }
+    iframe { flex: 1; width: 100%; min-height: 0; border: 0; }
+    #status { position: absolute; inset: 45% 1rem auto; text-align: center; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <header><a href="https://mokiorg.netlify.app/">← Back to Moki</a></header>
+  <iframe id="game" title="ZilCargo" allow="autoplay; fullscreen; gamepad"></iframe>
+  <div id="status" role="status">Lade ZilCargo …</div>
+  <script>
+    const commit = "c2ce7a6b4cd4ada3f8ecdc1d701df2f4cef034fd";
+    const remote = new URL("https://raw.githubusercontent.com/AntonOG22/browser-games/" + commit + "/zilcargo/");
+    const local = location.protocol === "file:" ? null : new URL("./zilcargo/", location.href);
+    const frame = document.querySelector("#game");
+    const status = document.querySelector("#status");
+
+    async function readIndex(base) {
+      const response = await fetch(new URL("index.html", base));
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const html = await response.text();
+      if (!html.includes('id="unity-canvas"')) throw new Error("Unity-Startdatei fehlt.");
+      return html;
+    }
+
+    async function start() {
+      let base = remote;
+      let html;
+      try {
+        html = await readIndex(base);
+      } catch (error) {
+        if (!local) throw error;
+        base = local;
+        html = await readIndex(base);
+      }
+
+      const source = base.origin;
+      const policy = [
+        "default-src 'none'",
+        "base-uri " + source,
+        "script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:",
+        "style-src 'unsafe-inline'",
+        "img-src " + source + " blob: data:",
+        "media-src " + source + " blob: data:",
+        "connect-src " + source + " blob:",
+        "worker-src blob:"
+      ].join("; ");
+      const documentCopy = new DOMParser().parseFromString(html, "text/html");
+      const baseTag = documentCopy.createElement("base");
+      baseTag.href = base.href;
+      const policyTag = documentCopy.createElement("meta");
+      policyTag.httpEquiv = "Content-Security-Policy";
+      policyTag.content = policy;
+      documentCopy.head.prepend(policyTag, baseTag);
+      frame.srcdoc = "<!doctype html>" + documentCopy.documentElement.outerHTML;
+      status.remove();
+    }
+
+    start().catch(error => {
+      status.textContent = "ZilCargo konnte nicht geladen werden (" + error.message + ").";
+    });
+  </script>
+</body>
+</html>
