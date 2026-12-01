@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZilCargo</title>
+  <style>
+    body { background: #231f20; color: white; font: 16px system-ui, sans-serif; overflow: hidden; }
+    #unity-canvas:focus { outline: none; }
+    #unity-warning { color: white; background: #561f1f; max-width: 90%; }
+    #unity-loading-bar { display: block; }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="0" aria-label="ZilCargo"></canvas>
+    <div id="unity-loading-bar" role="status" aria-label="ZilCargo lädt">
+      <div id="unity-logo"></div>
+      <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+    </div>
+    <div id="unity-warning" role="alert"></div>
+  </div>
+  <script>
+    const canvas = document.querySelector("#unity-canvas");
+    const loading = document.querySelector("#unity-loading-bar");
+    const progress = document.querySelector("#unity-progress-bar-full");
+    const warning = document.querySelector("#unity-warning");
+    const asset = path => new URL(path, document.baseURI).href;
+    const parts = {
+      "Build/YandexGame.data.unityweb": 5,
+      "Build/YandexGame.wasm.unityweb": 2,
+      "StreamingAssets/music": 2
+    };
+    async function readParts(path) {
+      const buffers = await Promise.all(Array.from({ length: parts[path] }, async (_, part) => {
+        const response = await fetch(asset(path + ".part" + part));
+        if (!response.ok) throw new Error(path + ": HTTP " + response.status);
+        return response.arrayBuffer();
+      }));
+      return new Blob(buffers, { type: "application/octet-stream" });
+    }
+    let gameInstance = null;
+    const player = { isAuthorized: () => false, getData: async () => ({}), setData: async () => {} };
+    const initPlayer = async () => player;
+    const unavailable = () => Promise.reject(new Error("Im Offline-Modus nicht verfügbar."));
+    let payments = {
+      getCatalog: async () => [],
+      getPurchases: async () => [],
+      purchase: unavailable,
+      consumePurchase: unavailable
+    };
+    window.YaGames = {
+      init: async () => ({
+        environment: { i18n: { lang: (navigator.language || "en").split("-")[0] } },
+        serverTime: () => Date.now(),
+        getPlayer: initPlayer,
+        getPayments: async () => payments,
+        features: { LoadingAPI: { ready() {} }, GameplayAPI: { start() {}, stop() {} } },
+        adv: {
+          showBannerAdv() {},
+          hideBannerAdv() {},
+          showFullscreenAdv: ({ callbacks }) => queueMicrotask(() => callbacks.onClose(false)),
+          showRewardedVideo: ({ callbacks }) => queueMicrotask(() => callbacks.onError({ code: "OFFLINE" }))
+        }
+      })
+    };
+
+    // Das mitgelieferte Musik-Bundle ersetzt die ursprüngliche CDN-Adresse.
+    const remoteMusic = "https://storage.yandexcloud.net/unityassets/ZilCargo/WebGL/music";
+    let musicUrl;
+    const musicPath = url => String(url).split(/[?#]/, 1)[0] === remoteMusic;
+    const fetchResource = window.fetch.bind(window);
+    window.fetch = (input, options) => {
+      if (!musicPath(input instanceof Request ? input.url : input)) return fetchResource(input, options);
+      return fetchResource(musicUrl, options);
+    };
+    const openRequest = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url, ...options) {
+      return openRequest.call(this, method, musicPath(url) ? musicUrl : url, ...options);
+    };
+
+    canvas.addEventListener("pointerdown", () => canvas.focus());
+    canvas.addEventListener("contextmenu", event => event.preventDefault());
+
+    function showError(message) {
+      loading.hidden = true;
+      loading.style.display = "none";
+      warning.textContent = String(message);
+      warning.style.display = "block";
+    }
+
+    async function startGame() {
+      const css = await fetch(asset("TemplateData/style.css"));
+      if (!css.ok) throw new Error("Unity-Stile konnten nicht geladen werden.");
+      const stylesheet = document.createElement("style");
+      stylesheet.textContent = (await css.text()).replace(/url\('([^']+)'\)/g, (_, name) =>
+        "url(" + JSON.stringify(asset("TemplateData/" + name)) + ")"
+      );
+      document.head.prepend(stylesheet);
+
+      const loaderUrl = asset("Build/YandexGame.loader.js");
+      const response = await fetch(loaderUrl);
+      if (!response.ok) throw new Error("Unity-Loader: HTTP " + response.status);
+      const loaderScript = URL.createObjectURL(new Blob([await response.text()], {
+        type: "application/javascript"
+      }));
+      try {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = loaderScript;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Unity-Loader konnte nicht gestartet werden."));
+          document.body.append(script);
+        });
+      } finally {
+        URL.revokeObjectURL(loaderScript);
+      }
+      const [data, wasm, music] = await Promise.all(Object.keys(parts).map(readParts));
+      const dataUrl = URL.createObjectURL(data);
+      const codeUrl = URL.createObjectURL(wasm);
+      musicUrl = URL.createObjectURL(music);
+      try {
+        gameInstance = await createUnityInstance(canvas, {
+          dataUrl,
+          frameworkUrl: asset("Build/YandexGame.framework.js.unityweb"),
+          codeUrl,
+          streamingAssetsUrl: asset("StreamingAssets"),
+          companyName: "BeardedSchoolboy",
+          productName: "ZilCargo",
+          productVersion: "0.4.1.6",
+          autoSyncPersistentDataPath: true,
+          showBanner(message, type) {
+            if (type === "error") showError(message);
+            else console.warn(message);
+          }
+        }, value => { progress.style.width = 100 * value + "%"; });
+      } finally {
+        URL.revokeObjectURL(dataUrl);
+        URL.revokeObjectURL(codeUrl);
+      }
+      loading.style.display = "none";
+      gameInstance.SendMessage("YandexGame", "OnGameInstanceInit");
+    }
+
+    startGame().catch(showError);
+  </script>
+</body>
+</html>
