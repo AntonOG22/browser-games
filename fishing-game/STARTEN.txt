@@ -1,0 +1,13 @@
+Fisching Game
+
+1. Entpacke die ZIP-Datei vollständig.
+2. Starte im entpackten Ordner einen lokalen HTTP-Server oder lade den
+   Ordnerinhalt auf einen statischen Webhost hoch.
+3. Öffne die Adresse des Servers im Browser. index.html ist die Startseite.
+
+Wenn Python 3 installiert ist, kannst du im entpackten Ordner
+`python -m http.server 8000 --bind 127.0.0.1` ausführen (je nach System
+mit `python3` statt `python`). Öffne dann http://127.0.0.1:8000 im Browser.
+
+Der Spielstand wird im Browser unter der verwendeten Serveradresse gespeichert.
+Cloud-Spielstände, Ranglisten, Werbung und Käufe sind in diesem Build deaktiviert.

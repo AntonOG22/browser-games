@@ -1,0 +1,111 @@
+#save-dialog[hidden] {display:none}
+#save-dialog {
+    position:fixed; top:0; right:0; bottom:0; left:0; z-index:10000; overflow:auto; overscroll-behavior:contain;
+    display:flex; padding:clamp(10px,3vw,32px); background:rgba(13,28,27,.86);
+    color:#253c35; text-align:left; font:500 16px/1.4 system-ui,sans-serif;
+}
+#save-dialog * {box-sizing:border-box}
+.save-sheet {
+    width:min(100%,780px); margin:auto; flex:none; overflow:hidden; border-radius:12px;
+    background:#f4ecd9; border:1px solid #9e9276; box-shadow:0 16px 64px #071c1ab0;
+}
+.save-header {
+    position:relative; min-height:84px; display:flex; align-items:flex-end;
+    padding:16px clamp(16px,4vw,38px);
+    background:#25483e linear-gradient(90deg,#193c32 2%,#183d35ed 26%,#2545395e 60%,transparent);
+    isolation:isolate;
+}
+.save-header::before {
+    content:""; position:absolute; top:0; right:0; bottom:0; left:0; z-index:-1;
+    background:linear-gradient(90deg,#193b31 0%,#1a3a31eb 29%,#1a3a3130 72%),url(save-lake.jpg) right 55% / cover no-repeat;
+}
+#save-title {margin:0; max-width:80%; color:#fff8dc; font:700 clamp(24px,4vw,35px)/1.1 Georgia,serif; text-shadow:0 2px 3px #102b25}
+.save-body {padding:clamp(12px,2vw,22px)}
+#save-message {margin:0 0 17px; max-width:65ch; line-height:1.45}
+#save-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;align-items:stretch}
+.save-card {position:relative; display:flex; flex-direction:column; padding:17px; min-width:0; border:1px solid #b9a888;
+    border-top:4px solid #ad7939; border-radius:5px; background:#fffaf0; box-shadow:0 2px 0 #dacdb3}
+.save-card[data-source="cloud"],.save-card[data-source="owned"][data-save-action="cloud"] {border-top-color:#38725b}
+.save-source {font:700 20px/1.2 Georgia,serif; margin:0 0 12px; overflow-wrap:anywhere}
+.save-card dl {margin:0}
+.save-stat {display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0; border-bottom:1px dotted #d2c3a5}
+.save-stat dt {font-size:14px;color:#4e574c}
+.save-stat dd {margin:0;font-weight:700; font-variant-numeric:tabular-nums;white-space:nowrap}
+.save-purchases {flex-wrap:wrap;row-gap:0}
+.save-purchases dd {color:#805215}
+.save-items {flex-basis:100%;color:#765327;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.save-items details {margin-top:2px}
+.save-items summary {cursor:pointer;font-weight:700}
+#save-dialog:focus {outline:none}
+.save-score dd {font-size:21px;line-height:1.1;color:#255a46}
+.save-mode {font-size:13px;line-height:1.35;color:#566050;margin:auto 0 0;padding-top:10px}
+.save-button {min-height:44px;padding:9px 14px; border:1px solid #22533f; border-radius:4px;
+    background:#315f4c; color:white; font:650 15px/1.25 system-ui,sans-serif; cursor:pointer; overflow-wrap:anywhere}
+.save-button:hover {background:#204c3b}
+.save-button:focus-visible {outline:3px solid #b26e19;outline-offset:2px}
+.save-button[data-save-action="back"] {background:#f2e9d6; color:#354839; border-color:#ae9d7b}
+
+
+.save-header {flex-direction:column;align-items:flex-start;justify-content:flex-end}
+#save-account-score {margin:4px 0 0;color:#f2ebcf;font-weight:650;font-size:14px}
+.save-verified {flex-basis:100%;color:#375d42;font-size:13px;margin:3px 0 0}
+.save-verified[hidden], #save-review[hidden] {display:none}
+.save-missing {color:#87501d}
+.save-more {margin:7px 0;color:#4c5b4e;font-size:14px}
+.save-more > summary {cursor:pointer;text-decoration:underline;text-underline-offset:2px;padding:5px 0}
+.save-card > .save-button {margin-top:9px}
+.save-card > .save-more + .save-button {margin-top:auto}
+#save-dialog[data-cards="no"] .save-sheet {max-width:570px}
+#save-dialog[data-cards="no"] #save-account-score {display:none}
+#save-dialog[data-cards="no"] #save-actions {grid-template-columns:1fr}
+#save-dialog[data-cards="no"][data-confirm="yes"] #save-actions {grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+#save-dialog [data-save-action="back"] {grid-column:1/-1;background:transparent;color:#354839;border-color:transparent}
+#save-review {position:fixed;z-index:9000;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));box-shadow:0 2px 6px #112c27}
+#save-status[hidden] {display:none}
+#save-status {
+    flex:none; margin:0;
+    padding:6px max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    color:#fff8dc; background:#193c32; text-align:center; font:500 13px/1.35 system-ui,sans-serif;
+    overflow-wrap: anywhere;
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1) {
+    #save-dialog {padding:6px}
+    .save-header {min-height:40px;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:7px 16px}
+    #save-title {font-size:24px}
+    #save-account-score {margin:0;font-size:12px;text-align:right}
+    .save-body {padding:9px 12px}
+    #save-message {margin-bottom:8px;font-size:14px}
+    .save-card {padding:9px 12px}
+    .save-source {font-size:17px;margin-bottom:5px}
+    .save-stat {padding:2px 0}
+    .save-mode {padding-top:4px}
+    .save-more {margin:3px 0}
+    .save-card > .save-button {margin-top:5px}
+}
+@media(max-width:540px) {
+    #save-dialog {padding:6px;font-size:14px}
+    .save-body {padding:10px}
+    .save-header {min-height:48px;padding:10px 12px}
+    .save-card {padding:10px}
+    .save-source {font-size:17px;margin-bottom:5px}
+    .save-stat dt {font-size:12px}
+    .save-items,.save-verified,.save-mode {font-size:12px}
+    #save-actions {gap:8px}
+}
+@media(min-aspect-ratio:1/1) and (min-width:340px) {
+    #save-dialog[data-second-card="yes"] #save-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px) and (min-aspect-ratio:1/1) {
+    .save-stat {flex-wrap:wrap;gap:0 4px}
+    .save-button {font-size:13px;padding:6px}
+    .save-score dd {font-size:17px}
+}
+
+#save-message:empty {display:none}
+.save-option {display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #b9a888;border-radius:5px;background:#fffaf0}
+.save-option .save-mode {margin:0;padding:0;flex:1}
+.save-option .save-button {width:100%}
+
+@media(min-width:340px) and (max-width:680px) and (min-aspect-ratio:1/1) {
+    .save-source {min-height:2.4em}
+}

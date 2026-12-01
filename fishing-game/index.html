@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+
+<html lang="en-us">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; font-src 'self' data:; form-action 'none'"/>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>Fisching Game</title>
+<style>
+        html {
+            overflow: hidden;
+            -webkit-touch-callout: none; /* iOS Safari */
+            -webkit-user-select: none; /* Safari */
+            -moz-user-select: none; /* Old versions of Firefox */
+            -ms-user-select: none; /* Internet Explorer/Edge */
+            user-select: none;
+            -khtml-user-select: none;
+            -o-user-select: none;
+            cursor: default;
+        }
+    </style>
+<style>
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: #17191d;
+    color: #fff;
+    font: 14px system-ui, sans-serif;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+#unity-container {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+}
+
+#unity-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    touch-action: none;
+}
+
+#loading-cover {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #17191d;
+}
+
+#unity-progress-bar-empty {
+    width: min(320px, 65vw);
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #424650;
+}
+
+#unity-progress-bar-full {
+    width: 0;
+    height: 100%;
+    background: #b6d5ff;
+}
+
+#save-status:not([hidden]) {
+    margin: 0;
+    padding: 5px 12px;
+    text-align: center;
+}
+
+</style>
+<style>
+#save-dialog[hidden] {display:none}
+#save-dialog {
+    position:fixed; top:0; right:0; bottom:0; left:0; z-index:10000; overflow:auto; overscroll-behavior:contain;
+    display:flex; padding:clamp(10px,3vw,32px); background:rgba(13,28,27,.86);
+    color:#253c35; text-align:left; font:500 16px/1.4 system-ui,sans-serif;
+}
+#save-dialog * {box-sizing:border-box}
+.save-sheet {
+    width:min(100%,780px); margin:auto; flex:none; overflow:hidden; border-radius:12px;
+    background:#f4ecd9; border:1px solid #9e9276; box-shadow:0 16px 64px #071c1ab0;
+}
+.save-header {
+    position:relative; min-height:84px; display:flex; align-items:flex-end;
+    padding:16px clamp(16px,4vw,38px);
+    background:#25483e linear-gradient(90deg,#193c32 2%,#183d35ed 26%,#2545395e 60%,transparent);
+    isolation:isolate;
+}
+.save-header::before {
+    content:""; position:absolute; top:0; right:0; bottom:0; left:0; z-index:-1;
+    background:linear-gradient(90deg,#193b31 0%,#1a3a31eb 29%,#1a3a3130 72%) right 55% / cover no-repeat;
+}
+#save-title {margin:0; max-width:80%; color:#fff8dc; font:700 clamp(24px,4vw,35px)/1.1 Georgia,serif; text-shadow:0 2px 3px #102b25}
+.save-body {padding:clamp(12px,2vw,22px)}
+#save-message {margin:0 0 17px; max-width:65ch; line-height:1.45}
+#save-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;align-items:stretch}
+.save-card {position:relative; display:flex; flex-direction:column; padding:17px; min-width:0; border:1px solid #b9a888;
+    border-top:4px solid #ad7939; border-radius:5px; background:#fffaf0; box-shadow:0 2px 0 #dacdb3}
+.save-card[data-source="cloud"],.save-card[data-source="owned"][data-save-action="cloud"] {border-top-color:#38725b}
+.save-source {font:700 20px/1.2 Georgia,serif; margin:0 0 12px; overflow-wrap:anywhere}
+.save-card dl {margin:0}
+.save-stat {display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0; border-bottom:1px dotted #d2c3a5}
+.save-stat dt {font-size:14px;color:#4e574c}
+.save-stat dd {margin:0;font-weight:700; font-variant-numeric:tabular-nums;white-space:nowrap}
+.save-purchases {flex-wrap:wrap;row-gap:0}
+.save-purchases dd {color:#805215}
+.save-items {flex-basis:100%;color:#765327;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.save-items details {margin-top:2px}
+.save-items summary {cursor:pointer;font-weight:700}
+#save-dialog:focus {outline:none}
+.save-score dd {font-size:21px;line-height:1.1;color:#255a46}
+.save-mode {font-size:13px;line-height:1.35;color:#566050;margin:auto 0 0;padding-top:10px}
+.save-button {min-height:44px;padding:9px 14px; border:1px solid #22533f; border-radius:4px;
+    background:#315f4c; color:white; font:650 15px/1.25 system-ui,sans-serif; cursor:pointer; overflow-wrap:anywhere}
+.save-button:hover {background:#204c3b}
+.save-button:focus-visible {outline:3px solid #b26e19;outline-offset:2px}
+.save-button[data-save-action="back"] {background:#f2e9d6; color:#354839; border-color:#ae9d7b}
+
+
+.save-header {flex-direction:column;align-items:flex-start;justify-content:flex-end}
+#save-account-score {margin:4px 0 0;color:#f2ebcf;font-weight:650;font-size:14px}
+.save-verified {flex-basis:100%;color:#375d42;font-size:13px;margin:3px 0 0}
+.save-verified[hidden], #save-review[hidden] {display:none}
+.save-missing {color:#87501d}
+.save-more {margin:7px 0;color:#4c5b4e;font-size:14px}
+.save-more > summary {cursor:pointer;text-decoration:underline;text-underline-offset:2px;padding:5px 0}
+.save-card > .save-button {margin-top:9px}
+.save-card > .save-more + .save-button {margin-top:auto}
+#save-dialog[data-cards="no"] .save-sheet {max-width:570px}
+#save-dialog[data-cards="no"] #save-account-score {display:none}
+#save-dialog[data-cards="no"] #save-actions {grid-template-columns:1fr}
+#save-dialog[data-cards="no"][data-confirm="yes"] #save-actions {grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+#save-dialog [data-save-action="back"] {grid-column:1/-1;background:transparent;color:#354839;border-color:transparent}
+#save-review {position:fixed;z-index:9000;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));box-shadow:0 2px 6px #112c27}
+#save-status[hidden] {display:none}
+#save-status {
+    flex:none; margin:0;
+    padding:6px max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    color:#fff8dc; background:#193c32; text-align:center; font:500 13px/1.35 system-ui,sans-serif;
+    overflow-wrap: anywhere;
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1) {
+    #save-dialog {padding:6px}
+    .save-header {min-height:40px;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:7px 16px}
+    #save-title {font-size:24px}
+    #save-account-score {margin:0;font-size:12px;text-align:right}
+    .save-body {padding:9px 12px}
+    #save-message {margin-bottom:8px;font-size:14px}
+    .save-card {padding:9px 12px}
+    .save-source {font-size:17px;margin-bottom:5px}
+    .save-stat {padding:2px 0}
+    .save-mode {padding-top:4px}
+    .save-more {margin:3px 0}
+    .save-card > .save-button {margin-top:5px}
+}
+@media(max-width:540px) {
+    #save-dialog {padding:6px;font-size:14px}
+    .save-body {padding:10px}
+    .save-header {min-height:48px;padding:10px 12px}
+    .save-card {padding:10px}
+    .save-source {font-size:17px;margin-bottom:5px}
+    .save-stat dt {font-size:12px}
+    .save-items,.save-verified,.save-mode {font-size:12px}
+    #save-actions {gap:8px}
+}
+@media(min-aspect-ratio:1/1) and (min-width:340px) {
+    #save-dialog[data-second-card="yes"] #save-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px) and (min-aspect-ratio:1/1) {
+    .save-stat {flex-wrap:wrap;gap:0 4px}
+    .save-button {font-size:13px;padding:6px}
+    .save-score dd {font-size:17px}
+}
+
+#save-message:empty {display:none}
+.save-option {display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #b9a888;border-radius:5px;background:#fffaf0}
+.save-option .save-mode {margin:0;padding:0;flex:1}
+.save-option .save-button {width:100%}
+
+@media(min-width:340px) and (max-width:680px) and (min-aspect-ratio:1/1) {
+    .save-source {min-height:2.4em}
+}
+
+</style>
+<script>
+/*! pako 2.2.0 https://github.com/nodeca/pako @license (MIT AND Zlib) */
+!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define(["exports"],t):t((e="undefined"!=typeof globalThis?globalThis:e||self).pako={})}(this,(function(e){"use strict";var t=(e,t,i,n)=>{let a=65535&e|0,r=e>>>16&65535|0,o=0;for(;0!==i;){o=i>2e3?2e3:i,i-=o;do{a=a+t[n++]|0,r=r+a|0}while(--o);a%=65521,r%=65521}return a|r<<16|0};const i=new Uint32Array((()=>{let e,t=[];for(var i=0;i<256;i++){e=i;for(var n=0;n<8;n++)e=1&e?3988292384^e>>>1:e>>>1;t[i]=e}return t})());var n=(e,t,n,a)=>{const r=i,o=a+n;e^=-1;for(let i=a;i<o;i++)e=e>>>8^r[255&(e^t[i])];return-1^e};const a=16209;var r=function(e,t){let i,n,r,o,s,l,d,f,h,c,u,w,b,m,k,_,g,p,v,x,y,E,R,A;const Z=e.state;i=e.next_in,R=e.input,n=i+(e.avail_in-5),r=e.next_out,A=e.output,o=r-(t-e.avail_out),s=r+(e.avail_out-257),l=Z.dmax,d=Z.wsize,f=Z.whave,h=Z.wnext,c=Z.window,u=Z.hold,w=Z.bits,b=Z.lencode,m=Z.distcode,k=(1<<Z.lenbits)-1,_=(1<<Z.distbits)-1;e:do{w<15&&(u+=R[i++]<<w,w+=8,u+=R[i++]<<w,w+=8),g=b[u&k];t:for(;;){if(p=g>>>24,u>>>=p,w-=p,p=g>>>16&255,0===p)A[r++]=65535&g;else{if(!(16&p)){if(0==(64&p)){g=b[(65535&g)+(u&(1<<p)-1)];continue t}if(32&p){Z.mode=16191;break e}e.msg="invalid literal/length code",Z.mode=a;break e}v=65535&g,p&=15,p&&(w<p&&(u+=R[i++]<<w,w+=8),v+=u&(1<<p)-1,u>>>=p,w-=p),w<15&&(u+=R[i++]<<w,w+=8,u+=R[i++]<<w,w+=8),g=m[u&_];i:for(;;){if(p=g>>>24,u>>>=p,w-=p,p=g>>>16&255,!(16&p)){if(0==(64&p)){g=m[(65535&g)+(u&(1<<p)-1)];continue i}e.msg="invalid distance code",Z.mode=a;break e}if(x=65535&g,p&=15,w<p&&(u+=R[i++]<<w,w+=8,w<p&&(u+=R[i++]<<w,w+=8)),x+=u&(1<<p)-1,x>l){e.msg="invalid distance too far back",Z.mode=a;break e}if(u>>>=p,w-=p,p=r-o,x>p){if(p=x-p,p>f&&Z.sane){e.msg="invalid distance too far back",Z.mode=a;break e}if(y=0,E=c,0===h){if(y+=d-p,p<v){v-=p;do{A[r++]=c[y++]}while(--p);y=r-x,E=A}}else if(h<p){if(y+=d+h-p,p-=h,p<v){v-=p;do{A[r++]=c[y++]}while(--p);if(y=0,h<v){p=h,v-=p;do{A[r++]=c[y++]}while(--p);y=r-x,E=A}}}else if(y+=h-p,p<v){v-=p;do{A[r++]=c[y++]}while(--p);y=r-x,E=A}for(;v>2;)A[r++]=E[y++],A[r++]=E[y++],A[r++]=E[y++],v-=3;v&&(A[r++]=E[y++],v>1&&(A[r++]=E[y++]))}else{y=r-x;do{A[r++]=A[y++],A[r++]=A[y++],A[r++]=A[y++],v-=3}while(v>2);v&&(A[r++]=A[y++],v>1&&(A[r++]=A[y++]))}break}}break}}while(i<n&&r<s);v=w>>3,i-=v,w-=v<<3,u&=(1<<w)-1,e.next_in=i,e.next_out=r,e.avail_in=i<n?n-i+5:5-(i-n),e.avail_out=r<s?s-r+257:257-(r-s),Z.hold=u,Z.bits=w};const o=15,s=new Uint16Array([3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258,0,0]),l=new Uint8Array([16,16,16,16,16,16,16,16,17,17,17,17,18,18,18,18,19,19,19,19,20,20,20,20,21,21,21,21,16,199,75]),d=new Uint16Array([1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577,0,0]),f=new Uint8Array([16,16,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,64,64]);var h=(e,t,i,n,a,r,h,c)=>{const u=c.bits;let w,b,m,k,_,g,p=0,v=0,x=0,y=0,E=0,R=0,A=0,Z=0,S=0,T=0,O=null;const U=new Uint16Array(16),D=new Uint16Array(16);let B,I,N,C=null;for(p=0;p<=o;p++)U[p]=0;for(v=0;v<n;v++)U[t[i+v]]++;for(E=u,y=o;y>=1&&0===U[y];y--);if(E>y&&(E=y),0===y)return a[r++]=20971520,a[r++]=20971520,c.bits=1,0;for(x=1;x<y&&0===U[x];x++);for(E<x&&(E=x),Z=1,p=1;p<=o;p++)if(Z<<=1,Z-=U[p],Z<0)return-1;if(Z>0&&(0===e||1!==y))return-1;for(D[1]=0,p=1;p<o;p++)D[p+1]=D[p]+U[p];for(v=0;v<n;v++)0!==t[i+v]&&(h[D[t[i+v]]++]=v);if(0===e?(O=C=h,g=20):1===e?(O=s,C=l,g=257):(O=d,C=f,g=0),T=0,v=0,p=x,_=r,R=E,A=0,m=-1,S=1<<E,k=S-1,1===e&&S>852||2===e&&S>592)return 1;for(;;){B=p-A,h[v]+1<g?(I=0,N=h[v]):h[v]>=g?(I=C[h[v]-g],N=O[h[v]-g]):(I=96,N=0),w=1<<p-A,b=1<<R,x=b;do{b-=w,a[_+(T>>A)+b]=B<<24|I<<16|N|0}while(0!==b);for(w=1<<p-1;T&w;)w>>=1;if(0!==w?(T&=w-1,T+=w):T=0,v++,0==--U[p]){if(p===y)break;p=t[i+h[v]]}if(p>E&&(T&k)!==m){for(0===A&&(A=E),_+=x,R=p-A,Z=1<<R;R+A<y&&(Z-=U[R+A],!(Z<=0));)R++,Z<<=1;if(S+=1<<R,1===e&&S>852||2===e&&S>592)return 1;m=T&k,a[m]=E<<24|R<<16|_-r|0}}return 0!==T&&(a[_+T]=p-A<<24|64<<16|0),c.bits=E,0},c={Z_NO_FLUSH:0,Z_PARTIAL_FLUSH:1,Z_SYNC_FLUSH:2,Z_FULL_FLUSH:3,Z_FINISH:4,Z_BLOCK:5,Z_TREES:6,Z_OK:0,Z_STREAM_END:1,Z_NEED_DICT:2,Z_ERRNO:-1,Z_STREAM_ERROR:-2,Z_DATA_ERROR:-3,Z_MEM_ERROR:-4,Z_BUF_ERROR:-5,Z_NO_COMPRESSION:0,Z_BEST_SPEED:1,Z_BEST_COMPRESSION:9,Z_DEFAULT_COMPRESSION:-1,Z_FILTERED:1,Z_HUFFMAN_ONLY:2,Z_RLE:3,Z_FIXED:4,Z_DEFAULT_STRATEGY:0,Z_BINARY:0,Z_TEXT:1,Z_UNKNOWN:2,Z_DEFLATED:8};const{Z_FINISH:u,Z_BLOCK:w,Z_TREES:b,Z_OK:m,Z_STREAM_END:k,Z_NEED_DICT:_,Z_STREAM_ERROR:g,Z_DATA_ERROR:p,Z_MEM_ERROR:v,Z_BUF_ERROR:x,Z_DEFLATED:y}=c,E=16180,R=16190,A=16191,Z=16192,S=16194,T=16199,O=16200,U=16206,D=16209,B=e=>(e>>>24&255)+(e>>>8&65280)+((65280&e)<<8)+((255&e)<<24);function I(){this.strm=null,this.mode=0,this.last=!1,this.wrap=0,this.havedict=!1,this.flags=0,this.dmax=0,this.check=0,this.total=0,this.head=null,this.wbits=0,this.wsize=0,this.whave=0,this.wnext=0,this.window=null,this.hold=0,this.bits=0,this.length=0,this.offset=0,this.extra=0,this.lencode=null,this.distcode=null,this.lenbits=0,this.distbits=0,this.ncode=0,this.nlen=0,this.ndist=0,this.have=0,this.next=null,this.lens=new Uint16Array(320),this.work=new Uint16Array(288),this.lendyn=null,this.distdyn=null,this.sane=0,this.back=0,this.was=0}const N=e=>{if(!e)return 1;const t=e.state;return!t||t.strm!==e||t.mode<E||t.mode>16211?1:0},C=e=>{if(N(e))return g;const t=e.state;return e.total_in=e.total_out=t.total=0,e.msg="",t.wrap&&(e.adler=1&t.wrap),t.mode=E,t.last=0,t.havedict=0,t.flags=-1,t.dmax=32768,t.head=null,t.hold=0,t.bits=0,t.lencode=t.lendyn=new Int32Array(852),t.distcode=t.distdyn=new Int32Array(592),t.sane=1,t.back=-1,m},F=e=>{if(N(e))return g;const t=e.state;return t.wsize=0,t.whave=0,t.wnext=0,C(e)},z=(e,t)=>{let i;if(N(e))return g;const n=e.state;return t<0?(i=0,t=-t):(i=5+(t>>4),t<48&&(t&=15)),t&&(t<8||t>15)?g:(null!==n.window&&n.wbits!==t&&(n.window=null),n.wrap=i,n.wbits=t,F(e))},L=(e,t)=>{if(!e)return g;const i=new I;e.state=i,i.strm=e,i.window=null,i.mode=E;const n=z(e,t);return n!==m&&(e.state=null),n};let M,H,j=!0;const K=e=>{if(j){M=new Int32Array(512),H=new Int32Array(32);let t=0;for(;t<144;)e.lens[t++]=8;for(;t<256;)e.lens[t++]=9;for(;t<280;)e.lens[t++]=7;for(;t<288;)e.lens[t++]=8;for(h(1,e.lens,0,288,M,0,e.work,{bits:9}),t=0;t<32;)e.lens[t++]=5;h(2,e.lens,0,32,H,0,e.work,{bits:5}),j=!1}e.lencode=M,e.lenbits=9,e.distcode=H,e.distbits=5},P=(e,t,i,n)=>{let a;const r=e.state;return null===r.window&&(r.window=new Uint8Array(1<<r.wbits)),0===r.wsize&&(r.wsize=1<<r.wbits,r.wnext=0,r.whave=0),n>=r.wsize?(r.window.set(t.subarray(i-r.wsize,i),0),r.wnext=0,r.whave=r.wsize):(a=r.wsize-r.wnext,a>n&&(a=n),r.window.set(t.subarray(i-n,i-n+a),r.wnext),(n-=a)?(r.window.set(t.subarray(i-n,i),0),r.wnext=n,r.whave=r.wsize):(r.wnext+=a,r.wnext===r.wsize&&(r.wnext=0),r.whave<r.wsize&&(r.whave+=a))),0};var Y={inflateReset:F,inflateReset2:z,inflateResetKeep:C,inflateInit:e=>L(e,15),inflateInit2:L,inflate:(e,i)=>{let a,o,s,l,d,f,c,I,C,F,z,L,M,H,j,Y,G,X,W,q,J,Q,V=0;const $=new Uint8Array(4);let ee,te;const ie=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);if(N(e)||!e.output||!e.input&&0!==e.avail_in)return g;a=e.state,a.mode===A&&(a.mode=Z),d=e.next_out,s=e.output,c=e.avail_out,l=e.next_in,o=e.input,f=e.avail_in,I=a.hold,C=a.bits,F=f,z=c,Q=m;e:for(;;)switch(a.mode){case E:if(0===a.wrap){a.mode=Z;break}for(;C<16;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}if(2&a.wrap&&35615===I){0===a.wbits&&(a.wbits=15),a.check=0,$[0]=255&I,$[1]=I>>>8&255,a.check=n(a.check,$,2,0),I=0,C=0,a.mode=16181;break}if(a.head&&(a.head.done=!1),!(1&a.wrap)||(((255&I)<<8)+(I>>8))%31){e.msg="incorrect header check",a.mode=D;break}if((15&I)!==y){e.msg="unknown compression method",a.mode=D;break}if(I>>>=4,C-=4,J=8+(15&I),0===a.wbits&&(a.wbits=J),J>15||J>a.wbits){e.msg="invalid window size",a.mode=D;break}a.dmax=1<<a.wbits,a.flags=0,e.adler=a.check=1,a.mode=512&I?16189:A,I=0,C=0;break;case 16181:for(;C<16;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}if(a.flags=I,(255&a.flags)!==y){e.msg="unknown compression method",a.mode=D;break}if(57344&a.flags){e.msg="unknown header flags set",a.mode=D;break}a.head&&(a.head.text=I>>8&1),512&a.flags&&4&a.wrap&&($[0]=255&I,$[1]=I>>>8&255,a.check=n(a.check,$,2,0)),I=0,C=0,a.mode=16182;case 16182:for(;C<32;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}a.head&&(a.head.time=I),512&a.flags&&4&a.wrap&&($[0]=255&I,$[1]=I>>>8&255,$[2]=I>>>16&255,$[3]=I>>>24&255,a.check=n(a.check,$,4,0)),I=0,C=0,a.mode=16183;case 16183:for(;C<16;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}a.head&&(a.head.xflags=255&I,a.head.os=I>>8),512&a.flags&&4&a.wrap&&($[0]=255&I,$[1]=I>>>8&255,a.check=n(a.check,$,2,0)),I=0,C=0,a.mode=16184;case 16184:if(1024&a.flags){for(;C<16;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}a.length=I,a.head&&(a.head.extra_len=I),512&a.flags&&4&a.wrap&&($[0]=255&I,$[1]=I>>>8&255,a.check=n(a.check,$,2,0)),I=0,C=0}else a.head&&(a.head.extra=null);a.mode=16185;case 16185:if(1024&a.flags&&(L=a.length,L>f&&(L=f),L&&(a.head&&(J=a.head.extra_len-a.length,a.head.extra||(a.head.extra=new Uint8Array(a.head.extra_len)),a.head.extra.set(o.subarray(l,l+L),J)),512&a.flags&&4&a.wrap&&(a.check=n(a.check,o,L,l)),f-=L,l+=L,a.length-=L),a.length))break e;a.length=0,a.mode=16186;case 16186:if(2048&a.flags){if(0===f)break e;L=0;do{J=o[l+L++],a.head&&J&&a.length<65536&&(a.head.name+=String.fromCharCode(J))}while(J&&L<f);if(512&a.flags&&4&a.wrap&&(a.check=n(a.check,o,L,l)),f-=L,l+=L,J)break e}else a.head&&(a.head.name=null);a.length=0,a.mode=16187;case 16187:if(4096&a.flags){if(0===f)break e;L=0;do{J=o[l+L++],a.head&&J&&a.length<65536&&(a.head.comment+=String.fromCharCode(J))}while(J&&L<f);if(512&a.flags&&4&a.wrap&&(a.check=n(a.check,o,L,l)),f-=L,l+=L,J)break e}else a.head&&(a.head.comment=null);a.mode=16188;case 16188:if(512&a.flags){for(;C<16;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}if(4&a.wrap&&I!==(65535&a.check)){e.msg="header crc mismatch",a.mode=D;break}I=0,C=0}a.head&&(a.head.hcrc=a.flags>>9&1,a.head.done=!0),e.adler=a.check=0,a.mode=A;break;case 16189:for(;C<32;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}e.adler=a.check=B(I),I=0,C=0,a.mode=R;case R:if(0===a.havedict)return e.next_out=d,e.avail_out=c,e.next_in=l,e.avail_in=f,a.hold=I,a.bits=C,_;e.adler=a.check=1,a.mode=A;case A:if(i===w||i===b)break e;case Z:if(a.last){I>>>=7&C,C-=7&C,a.mode=U;break}for(;C<3;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}switch(a.last=1&I,I>>>=1,C-=1,3&I){case 0:a.mode=16193;break;case 1:if(K(a),a.mode=T,i===b){I>>>=2,C-=2;break e}break;case 2:a.mode=16196;break;case 3:e.msg="invalid block type",a.mode=D}I>>>=2,C-=2;break;case 16193:for(I>>>=7&C,C-=7&C;C<32;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}if((65535&I)!=(I>>>16^65535)){e.msg="invalid stored block lengths",a.mode=D;break}if(a.length=65535&I,I=0,C=0,a.mode=S,i===b)break e;case S:a.mode=16195;case 16195:if(L=a.length,L){if(L>f&&(L=f),L>c&&(L=c),0===L)break e;s.set(o.subarray(l,l+L),d),f-=L,l+=L,c-=L,d+=L,a.length-=L;break}a.mode=A;break;case 16196:for(;C<14;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}if(a.nlen=257+(31&I),I>>>=5,C-=5,a.ndist=1+(31&I),I>>>=5,C-=5,a.ncode=4+(15&I),I>>>=4,C-=4,a.nlen>286||a.ndist>30){e.msg="too many length or distance symbols",a.mode=D;break}a.have=0,a.mode=16197;case 16197:for(;a.have<a.ncode;){for(;C<3;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}a.lens[ie[a.have++]]=7&I,I>>>=3,C-=3}for(;a.have<19;)a.lens[ie[a.have++]]=0;if(a.lencode=a.lendyn,a.lenbits=7,ee={bits:a.lenbits},Q=h(0,a.lens,0,19,a.lencode,0,a.work,ee),a.lenbits=ee.bits,Q){e.msg="invalid code lengths set",a.mode=D;break}a.have=0,a.mode=16198;case 16198:for(;a.have<a.nlen+a.ndist;){for(;V=a.lencode[I&(1<<a.lenbits)-1],j=V>>>24,Y=V>>>16&255,G=65535&V,!(j<=C);){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}if(G<16)I>>>=j,C-=j,a.lens[a.have++]=G;else{if(16===G){for(te=j+2;C<te;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}if(I>>>=j,C-=j,0===a.have){e.msg="invalid bit length repeat",a.mode=D;break}J=a.lens[a.have-1],L=3+(3&I),I>>>=2,C-=2}else if(17===G){for(te=j+3;C<te;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}I>>>=j,C-=j,J=0,L=3+(7&I),I>>>=3,C-=3}else{for(te=j+7;C<te;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}I>>>=j,C-=j,J=0,L=11+(127&I),I>>>=7,C-=7}if(a.have+L>a.nlen+a.ndist){e.msg="invalid bit length repeat",a.mode=D;break}for(;L--;)a.lens[a.have++]=J}}if(a.mode===D)break;if(0===a.lens[256]){e.msg="invalid code -- missing end-of-block",a.mode=D;break}if(a.lenbits=9,ee={bits:a.lenbits},Q=h(1,a.lens,0,a.nlen,a.lencode,0,a.work,ee),a.lenbits=ee.bits,Q){e.msg="invalid literal/lengths set",a.mode=D;break}if(a.distbits=6,a.distcode=a.distdyn,ee={bits:a.distbits},Q=h(2,a.lens,a.nlen,a.ndist,a.distcode,0,a.work,ee),a.distbits=ee.bits,Q){e.msg="invalid distances set",a.mode=D;break}if(a.mode=T,i===b)break e;case T:a.mode=O;case O:if(f>=6&&c>=258){e.next_out=d,e.avail_out=c,e.next_in=l,e.avail_in=f,a.hold=I,a.bits=C,r(e,z),d=e.next_out,s=e.output,c=e.avail_out,l=e.next_in,o=e.input,f=e.avail_in,I=a.hold,C=a.bits,a.mode===A&&(a.back=-1);break}for(a.back=0;V=a.lencode[I&(1<<a.lenbits)-1],j=V>>>24,Y=V>>>16&255,G=65535&V,!(j<=C);){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}if(Y&&0==(240&Y)){for(X=j,W=Y,q=G;V=a.lencode[q+((I&(1<<X+W)-1)>>X)],j=V>>>24,Y=V>>>16&255,G=65535&V,!(X+j<=C);){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}I>>>=X,C-=X,a.back+=X}if(I>>>=j,C-=j,a.back+=j,a.length=G,0===Y){a.mode=16205;break}if(32&Y){a.back=-1,a.mode=A;break}if(64&Y){e.msg="invalid literal/length code",a.mode=D;break}a.extra=15&Y,a.mode=16201;case 16201:if(a.extra){for(te=a.extra;C<te;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}a.length+=I&(1<<a.extra)-1,I>>>=a.extra,C-=a.extra,a.back+=a.extra}a.was=a.length,a.mode=16202;case 16202:for(;V=a.distcode[I&(1<<a.distbits)-1],j=V>>>24,Y=V>>>16&255,G=65535&V,!(j<=C);){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}if(0==(240&Y)){for(X=j,W=Y,q=G;V=a.distcode[q+((I&(1<<X+W)-1)>>X)],j=V>>>24,Y=V>>>16&255,G=65535&V,!(X+j<=C);){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}I>>>=X,C-=X,a.back+=X}if(I>>>=j,C-=j,a.back+=j,64&Y){e.msg="invalid distance code",a.mode=D;break}a.offset=G,a.extra=15&Y,a.mode=16203;case 16203:if(a.extra){for(te=a.extra;C<te;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}a.offset+=I&(1<<a.extra)-1,I>>>=a.extra,C-=a.extra,a.back+=a.extra}if(a.offset>a.dmax){e.msg="invalid distance too far back",a.mode=D;break}a.mode=16204;case 16204:if(0===c)break e;if(L=z-c,a.offset>L){if(L=a.offset-L,L>a.whave&&a.sane){e.msg="invalid distance too far back",a.mode=D;break}L>a.wnext?(L-=a.wnext,M=a.wsize-L):M=a.wnext-L,L>a.length&&(L=a.length),H=a.window}else H=s,M=d-a.offset,L=a.length;L>c&&(L=c),c-=L,a.length-=L;do{s[d++]=H[M++]}while(--L);0===a.length&&(a.mode=O);break;case 16205:if(0===c)break e;s[d++]=a.length,c--,a.mode=O;break;case U:if(a.wrap){for(;C<32;){if(0===f)break e;f--,I|=o[l++]<<C,C+=8}if(z-=c,e.total_out+=z,a.total+=z,4&a.wrap&&z&&(e.adler=a.check=a.flags?n(a.check,s,z,d-z):t(a.check,s,z,d-z)),z=c,4&a.wrap&&(a.flags?I:B(I))!==a.check){e.msg="incorrect data check",a.mode=D;break}I=0,C=0}a.mode=16207;case 16207:if(a.wrap&&a.flags){for(;C<32;){if(0===f)break e;f--,I+=o[l++]<<C,C+=8}if(4&a.wrap&&I!==(4294967295&a.total)){e.msg="incorrect length check",a.mode=D;break}I=0,C=0}a.mode=16208;case 16208:Q=k;break e;case D:Q=p;break e;case 16210:return v;default:return g}return e.next_out=d,e.avail_out=c,e.next_in=l,e.avail_in=f,a.hold=I,a.bits=C,(a.wsize||z!==e.avail_out&&a.mode<D&&(a.mode<U||i!==u))&&P(e,e.output,e.next_out,z-e.avail_out),F-=e.avail_in,z-=e.avail_out,e.total_in+=F,e.total_out+=z,a.total+=z,4&a.wrap&&z&&(e.adler=a.check=a.flags?n(a.check,s,z,e.next_out-z):t(a.check,s,z,e.next_out-z)),e.data_type=a.bits+(a.last?64:0)+(a.mode===A?128:0)+(a.mode===T||a.mode===S?256:0),(0===F&&0===z||i===u)&&Q===m&&(Q=x),Q},inflateEnd:e=>{if(N(e))return g;let t=e.state;return t.window&&(t.window=null),e.state=null,m},inflateGetHeader:(e,t)=>{if(N(e))return g;const i=e.state;return 0==(2&i.wrap)?g:(i.head=t,t.done=!1,m)},inflateSetDictionary:(e,i)=>{const n=i.length;let a,r,o;return N(e)?g:(a=e.state,0!==a.wrap&&a.mode!==R?g:a.mode===R&&(r=1,r=t(r,i,n,0),r!==a.check)?p:(o=P(e,i,n,n),o?(a.mode=16210,v):(a.havedict=1,m)))},inflateInfo:"pako inflate (from Nodeca project)"};const G=(e,t)=>Object.prototype.hasOwnProperty.call(e,t);var X=function(e){const t=Array.prototype.slice.call(arguments,1);for(;t.length;){const i=t.shift();if(i){if("object"!=typeof i)throw new TypeError(i+"must be non-object");for(const t in i)G(i,t)&&(e[t]=i[t])}}return e},W=e=>{let t=0;for(let i=0,n=e.length;i<n;i++)t+=e[i].length;const i=new Uint8Array(t);for(let t=0,n=0,a=e.length;t<a;t++){let a=e[t];i.set(a,n),n+=a.length}return i};let q=!0;try{String.fromCharCode.apply(null,new Uint8Array(1))}catch(e){q=!1}const J=new Uint8Array(256);for(let e=0;e<256;e++)J[e]=e>=252?6:e>=248?5:e>=240?4:e>=224?3:e>=192?2:1;J[254]=J[255]=1;var Q=e=>{if("function"==typeof TextEncoder&&TextEncoder.prototype.encode)return(new TextEncoder).encode(e);let t,i,n,a,r,o=e.length,s=0;for(a=0;a<o;a++)i=e.charCodeAt(a),55296==(64512&i)&&a+1<o&&(n=e.charCodeAt(a+1),56320==(64512&n)&&(i=65536+(i-55296<<10)+(n-56320),a++)),s+=i<128?1:i<2048?2:i<65536?3:4;for(t=new Uint8Array(s),r=0,a=0;r<s;a++)i=e.charCodeAt(a),55296==(64512&i)&&a+1<o&&(n=e.charCodeAt(a+1),56320==(64512&n)&&(i=65536+(i-55296<<10)+(n-56320),a++)),i<128?t[r++]=i:i<2048?(t[r++]=192|i>>>6,t[r++]=128|63&i):i<65536?(t[r++]=224|i>>>12,t[r++]=128|i>>>6&63,t[r++]=128|63&i):(t[r++]=240|i>>>18,t[r++]=128|i>>>12&63,t[r++]=128|i>>>6&63,t[r++]=128|63&i);return t},V=(e,t)=>{const i=t||e.length;if("function"==typeof TextDecoder&&TextDecoder.prototype.decode)return(new TextDecoder).decode(e.subarray(0,t));let n,a;const r=new Array(2*i);for(a=0,n=0;n<i;){let t=e[n++];if(t<128){r[a++]=t;continue}let o=J[t];if(o>4)r[a++]=65533,n+=o-1;else{for(t&=2===o?31:3===o?15:7;o>1&&n<i;)t=t<<6|63&e[n++],o--;o>1?r[a++]=65533:t<65536?r[a++]=t:(t-=65536,r[a++]=55296|t>>10&1023,r[a++]=56320|1023&t)}}return((e,t)=>{if(t<65534&&e.subarray&&q)return String.fromCharCode.apply(null,e.length===t?e:e.subarray(0,t));let i="";for(let n=0;n<t;n++)i+=String.fromCharCode(e[n]);return i})(r,a)},$=(e,t)=>{(t=t||e.length)>e.length&&(t=e.length);let i=t-1;for(;i>=0&&128==(192&e[i]);)i--;return i<0||0===i?t:i+J[e[i]]>t?i:t},ee={2:"need dictionary",1:"stream end",0:"","-1":"file error","-2":"stream error","-3":"data error","-4":"insufficient memory","-5":"buffer error","-6":"incompatible version"};var te=function(){this.input=null,this.next_in=0,this.avail_in=0,this.total_in=0,this.output=null,this.next_out=0,this.avail_out=0,this.total_out=0,this.msg="",this.state=null,this.data_type=2,this.adler=0};var ie=function(){this.text=0,this.time=0,this.xflags=0,this.os=0,this.extra=null,this.extra_len=0,this.name="",this.comment="",this.hcrc=0,this.done=!1};const ne=Object.prototype.toString,{Z_NO_FLUSH:ae,Z_FINISH:re,Z_OK:oe,Z_STREAM_END:se,Z_NEED_DICT:le,Z_STREAM_ERROR:de,Z_DATA_ERROR:fe,Z_MEM_ERROR:he,Z_BUF_ERROR:ce}=c,ue={chunkSize:65536,windowBits:15,to:""};function we(e){this.options=X({},ue,e||{});const t=this.options;t.raw&&t.windowBits>=0&&t.windowBits<16&&(t.windowBits=-t.windowBits,0===t.windowBits&&(t.windowBits=-15)),!(t.windowBits>=0&&t.windowBits<16)||e&&e.windowBits||(t.windowBits+=32),t.windowBits>15&&t.windowBits<48&&0==(15&t.windowBits)&&(t.windowBits|=15),this.err=0,this.msg="",this.ended=!1,this.chunks=[],this.strm=new te,this.strm.avail_out=0;let i=Y.inflateInit2(this.strm,t.windowBits);if(i!==oe)throw new Error(ee[i]);if(this.header=new ie,Y.inflateGetHeader(this.strm,this.header),t.dictionary&&("string"==typeof t.dictionary?t.dictionary=Q(t.dictionary):"[object ArrayBuffer]"===ne.call(t.dictionary)&&(t.dictionary=new Uint8Array(t.dictionary)),t.raw&&(i=Y.inflateSetDictionary(this.strm,t.dictionary),i!==oe)))throw new Error(ee[i])}function be(e,t){const i=new we(t);if(i.push(e,!0),i.err)throw i.msg||ee[i.err];return i.result}we.prototype.push=function(e,t){const i=this.strm,n=this.options.chunkSize,a=this.options.dictionary;let r,o,s;if(this.ended)return!1;for(o=t===~~t?t:!0===t?re:ae,"[object ArrayBuffer]"===ne.call(e)?i.input=new Uint8Array(e):i.input=e,i.next_in=0,i.avail_in=i.input.length;;){for(0===i.avail_out&&(i.output=new Uint8Array(n),i.next_out=0,i.avail_out=n),r=Y.inflate(i,o),r===le&&a&&(r=Y.inflateSetDictionary(i,a),r===oe?r=Y.inflate(i,o):r===fe&&(r=le));i.avail_in>0&&r===se&&2&i.state.wrap&&0!==i.state.flags&&0!==i.input[i.next_in];)Y.inflateReset(i),r=Y.inflate(i,o);switch(r){case de:case fe:case le:case he:return this.onEnd(r),this.ended=!0,!1}if(s=i.avail_out,i.next_out&&(0===i.avail_out||r===se||o>0))if("string"===this.options.to){let e=$(i.output,i.next_out),t=i.next_out-e,a=V(i.output,e);i.next_out=t,i.avail_out=n-t,t&&i.output.set(i.output.subarray(e,e+t),0),this.onData(a)}else this.onData(i.output.length===i.next_out?i.output:i.output.subarray(0,i.next_out)),i.avail_out=0,i.next_out=0;if(r!==oe&&r!==ce||0!==s){if(r===se)return r=Y.inflateEnd(this.strm),this.onEnd(r),this.ended=!0,!0;if(0===i.avail_in){if(o===re)return r=Y.inflateEnd(this.strm),this.onEnd(r===oe?ce:r),this.ended=!0,!1;break}}}return!0},we.prototype.onData=function(e){this.chunks.push(e)},we.prototype.onEnd=function(e){e===oe&&("string"===this.options.to?this.result=this.chunks.join(""):this.result=W(this.chunks)),this.chunks=[],this.err=e,this.msg=this.strm.msg};var me=we,ke=be,_e=function(e,t){return(t=t||{}).raw=!0,be(e,t)},ge=be,pe=c,ve={Inflate:me,inflate:ke,inflateRaw:_e,ungzip:ge,constants:pe};e.Inflate=me,e.constants=pe,e.default=ve,e.inflate=ke,e.inflateRaw=_e,e.ungzip=ge,Object.defineProperty(e,"__esModule",{value:!0})}));
+
+</script>
+<script>
+const YandexSaveGzip = (() => {
+    const MAX_BRANCH_BYTES = 204800;
+
+    function decode(bytes) {
+        if (bytes.length < 20 || bytes[0] !== 0x1f || bytes[1] !== 0x8b || bytes[2] !== 8)
+            throw new Error('Invalid gzip save branch');
+
+        // ISIZE is untrusted. Check it before inflating and enforce the bound on actual output.
+        const trailer = new DataView(bytes.buffer, bytes.byteOffset + bytes.length - 4, 4);
+        const expectedSize = trailer.getUint32(0, true);
+        if (expectedSize > MAX_BRANCH_BYTES)
+            throw new Error('A save branch exceeds the player data limit');
+
+        const inflater = new pako.Inflate({ windowBits: 31, chunkSize: 8192 });
+        const decoder = new TextDecoder('utf-8', { fatal: true });
+        let size = 0;
+        let json = '';
+        inflater.onData = chunk => {
+            size += chunk.byteLength;
+            if (size > expectedSize)
+                throw new Error('Invalid gzip save branch size');
+
+            json += decoder.decode(chunk, { stream: true });
+        };
+
+        // Pako checks the gzip checksum. Require a complete stream and the exact declared size.
+        if (!inflater.push(bytes, true) || !inflater.ended || inflater.err !== 0 || size !== expectedSize)
+            throw new Error('Invalid gzip save branch');
+
+        return json + decoder.decode();
+    }
+
+    return { decode, MAX_BRANCH_BYTES };
+})();
+
+</script>
+<script>
+const YandexSaveStorage = (() => {
+    function isObject(value) {
+        return value !== null && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    function parseJson(json) {
+        try {
+            return JSON.parse(json);
+        } catch (_) {
+            // JsonUtility can write NaN and Infinity, which are not JSON. One bad number must not stop saving.
+            return JSON.parse(json.replace(/([:,[])\s*-?(?:NaN|Infinity|inf)(?=\s*[,}\]])/gi, '$10'));
+        }
+    }
+
+    function parseSave(json) {
+        if (typeof json !== 'string' || !json)
+            return null;
+
+        try {
+            const save = parseJson(json);
+            if (!isObject(save) || !Number.isSafeInteger(save.idSave) || save.idSave < 0
+                || save.SavesWaitToDelete_9609257925 !== false || !isObject(save.GlobalData))
+                return null;
+
+            // These fields are present in all published save versions. An empty object would start with defaults.
+            return isObject(save.GlobalData.GameStatistics) && isObject(save.GlobalData.Wallet) ? save : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function isSave(json) {
+        return parseSave(json) !== null;
+    }
+
+    function normalize(json) {
+        const save = parseSave(json);
+        if (!save) return null;
+        try {
+            JSON.parse(json);
+            return json;
+        } catch (_) {
+            return JSON.stringify(save);
+        }
+    }
+
+    function revision(json) {
+        return parseSave(json)?.idSave ?? -1;
+    }
+
+    // Top-level service fields only. Game data stays as Unity wrote it.
+    function withFields(json, fields) {
+        return JSON.stringify({ ...parseSave(json), ...fields });
+    }
+
+    // A missing key and an emptied one both mean that nothing was saved yet.
+    function cloudRecord(data) {
+        if (!isObject(data))
+            return { status: 'failed' };
+        const value = data.saves;
+        if (value == null || value === '' || (Array.isArray(value) && !value.length))
+            return { status: 'empty' };
+
+        const json = (Array.isArray(value) ? value : [value]).map(normalize).find(Boolean);
+        return json ? { status: 'valid', json } : { status: 'failed' };
+    }
+
+    function read(storage, key) {
+        if (!storage) return { status: 'failed' };
+        try {
+            const json = storage.getItem(key);
+            return json == null ? { status: 'empty' } : { status: 'valid', json };
+        } catch {
+            return { status: 'failed' };
+        }
+    }
+
+    function write(storage, key, value) {
+        if (!storage) return false;
+        try {
+            storage.setItem(key, value);
+            return storage.getItem(key) === value;
+        } catch {
+            return false;
+        }
+    }
+
+    function readOwned(storage, key) {
+        const record = read(storage, key);
+        if (record.status !== 'valid')
+            return record;
+        try {
+            return decodeDraft(JSON.parse(record.json), record.json);
+        } catch (_) {
+            // Keep the raw record for recovery even when it cannot be decoded.
+        }
+        return { status: 'failed', json: record.json };
+    }
+
+    function decodeDraft(envelope, raw) {
+        if (!isObject(envelope)) return { status: 'failed', json: raw };
+        const json = normalize(envelope.json);
+        const snapshot = json !== null;
+        const base = envelope.base === null || isSave(envelope.base);
+        const owned = snapshot && base ? { status: 'valid', json }
+            : { status: 'failed', json: raw };
+        if (snapshot && !base) owned.recoverable = json;
+        if (base) owned.base = envelope.base;
+        if (envelope.baseUnknown === true) owned.baseUnknown = true;
+        if (envelope.archiveBase === true) owned.archiveBase = true;
+        if (isSave(envelope.origin)) owned.origin = envelope.origin;
+        if (isSave(envelope.pending)) owned.pending = envelope.pending;
+        return owned;
+    }
+
+    function comparableProgress(data) {
+        return JSON.stringify(data, (key, value) => {
+            // PierItemsHandler excludes these countdowns from the game's own save-change filter.
+            if (key === '_expiryGrace' || key === '_expiryLeft') return undefined;
+            if (!isObject(value)) return value;
+            return Object.fromEntries(Object.keys(value).sort().map(name => [name, value[name]]));
+        });
+    }
+
+    function hasSameProgress(left, right) {
+        if (left === right || !left || !right)
+            return left === right;
+
+        const leftSave = parseSave(left);
+        const rightSave = parseSave(right);
+        return leftSave !== null && rightSave !== null
+            && comparableProgress(leftSave.GlobalData) === comparableProgress(rightSave.GlobalData);
+    }
+
+    function sameArchive(left, right) {
+        if (left === right) return true;
+        const previous = parseSave(left);
+        const next = parseSave(right);
+        if (!previous || !next) return false;
+        delete previous.idSave;
+        delete next.idSave;
+        return comparableProgress(previous) === comparableProgress(next);
+    }
+
+    function keysOf(storage) {
+        try {
+            const length = storage.length;
+            return Array.from({ length: Number.isSafeInteger(length) ? length : 0 }, (_, index) => storage.key(index))
+                .filter(key => typeof key === 'string');
+        } catch (_) {
+            return [];
+        }
+    }
+
+    // Progress that another account of this browser already owns is never offered to a new owner.
+    function otherAccounts(storage, owner) {
+        let records;
+        return json => {
+            const save = parseSave(json);
+            if (!save) return false;
+            if (!records) {
+                records = [];
+                for (const key of keysOf(storage)) {
+                    if (key === owner || !/^savesData:account:[^:]+$/.test(key)) continue;
+                    const mirror = readOwned(storage, key);
+                    const copies = [mirror.base, mirror.json, read(storage, key + ':cloud-before-migration').json,
+                        read(storage, key + ':matched-legacy').json];
+                    for (const copy of new Set(copies)) {
+                        const other = parseSave(copy);
+                        if (other && (!other.saveOwner || other.saveOwner === key)) records.push(other);
+                    }
+                }
+            }
+            return records.some(other => save.saveLineage && other.saveLineage === save.saveLineage
+                || samePlaythrough(other, save)
+                || comparableProgress(other.GlobalData) === comparableProgress(save.GlobalData));
+        };
+    }
+
+    function readArchive(storage, key) {
+        const record = read(storage, key);
+        if (record.status !== 'valid')
+            return record;
+
+        try {
+            const envelope = JSON.parse(record.json);
+            if (isObject(envelope) && envelope.preserved === true) {
+                if (envelope.draft === true)
+                    return { ...decodeDraft(envelope, record.json), draft: true, preserved: true, owner: envelope.owner };
+                if (typeof envelope.json === 'string')
+                    return { status: 'valid', json: envelope.json, preserved: true, owner: envelope.owner, rejected: envelope.rejected === true };
+            }
+        } catch (_) {
+            // Older archive slots can contain the original unreadable browser data.
+        }
+        return record;
+    }
+
+    function writeArchive(storage, key, json, owner, rejected) {
+        const record = { json, preserved: true, owner };
+        if (rejected) record.rejected = true;
+        return write(storage, key, JSON.stringify(record));
+    }
+
+    // Older numbers of the same playthrough are covered by a stored newer one.
+    function discardSuperseded(storage, owner, json, includeArchives) {
+        const current = parseSave(json);
+        if (!current) return;
+        for (const key of keysOf(storage)) {
+            if (!key.startsWith(owner + ':backup:') && key !== owner + ':recovery' && key !== owner + ':account-cloud') continue;
+            try {
+                const raw = storage.getItem(key);
+                const copy = key === owner + ':account-cloud' ? readOwned(storage, key) : readArchive(storage, key);
+                const saved = parseSave(copy.json);
+                if (!saved || copy.rejected || saved.idSave > current.idSave || (saved.saveOwner && saved.saveOwner !== current.saveOwner)) continue;
+                if (copy.owner && copy.owner !== owner) continue;
+                if (!copy.draft && key.startsWith(owner + ':backup:') && !includeArchives) continue;
+                const same = sameArchive(copy.json, json);
+                const older = saved.saveLineage && saved.saveLineage === current.saveLineage && retainsPurchases(json, copy.json);
+                if ((same || older) && storage.getItem(key) === raw) storage.removeItem(key);
+            } catch (_) { /* A copy that cannot be removed only takes space. */ }
+        }
+    }
+
+    // The last resort for a full storage. Saves rejected by this build stay.
+    function discardArchives(storage, owner) {
+        for (const key of keysOf(storage)) {
+            if (!key.startsWith(owner + ':backup:') && !key.startsWith(owner + ':cloud-conflict:')) continue;
+            try {
+                const copy = readArchive(storage, key);
+                if (!copy.rejected && !copy.draft) storage.removeItem(key);
+            } catch (_) { /* A copy that cannot be removed only takes space. */ }
+        }
+    }
+
+    function readArchives(storage, key) {
+        const archiveKeys = new Set([key + ':before-migration', key + ':backup:latest', key + ':backup:stale']);
+        for (const name of keysOf(storage))
+            if (name.startsWith(key + ':backup:') || name.startsWith(key + ':cloud-conflict:')) archiveKeys.add(name);
+        return [...archiveKeys].map(name => readArchive(storage, name)).filter(record => record.status !== 'empty');
+    }
+
+    const branchPrefix = 'cfBranch1_';
+
+    async function packBranch(json) {
+        if (json.length < 8192 || typeof CompressionStream === 'undefined'
+            || new TextEncoder().encode(json).byteLength > YandexSaveGzip.MAX_BRANCH_BYTES)
+            return { json };
+        try {
+            const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
+            const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+            let binary = '';
+            for (let i = 0; i < bytes.length; i += 8192)
+                binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+            const gzip = btoa(binary);
+            return gzip.length < json.length ? { gzip } : { json };
+        } catch (_) {
+            return { json };
+        }
+    }
+
+    async function readBranches(fields, owner, previous = []) {
+        const branches = [];
+        for (const [key, record] of Object.entries(fields)) {
+            if (!key.startsWith(branchPrefix) || record?.owner !== owner || !isObject(record.heads)) continue;
+            try {
+                let json = record.json;
+                if (typeof record.gzip === 'string') {
+                    const cached = previous.find(copy => copy.key === key && copy.gzip === record.gzip);
+                    json = cached?.json ?? YandexSaveGzip.decode(Uint8Array.from(atob(record.gzip), ch => ch.charCodeAt(0)));
+                }
+                if (parseSave(json)?.saveOwner === owner && typeof record.heads[key] === 'string')
+                    branches.push({ key, json, heads: record.heads, gzip: record.gzip, rejected: record.rejected === true });
+            } catch (_) { /* One damaged branch must not hide the other slots. */ }
+        }
+        return branches;
+    }
+
+    function activeBranches(branches) {
+        return branches.filter(branch => !branches.some(other => other.key !== branch.key && other.json !== branch.json
+            && other.heads[branch.key] === branch.heads[branch.key]));
+    }
+
+    function purchaseCounts(save) {
+        const result = new Map();
+        const purchases = save.GlobalData.InappsCountData?._data;
+        if (Array.isArray(purchases)) {
+            for (const entry of purchases) {
+                if (Number.isInteger(entry?.PaymentID) && Number.isSafeInteger(entry.PurchasesCount) && entry.PurchasesCount > 0)
+                    result.set(entry.PaymentID, entry.PurchasesCount);
+            }
+        }
+        return result;
+    }
+
+    function summary(json) {
+        const save = parseSave(json);
+        if (!save)
+            return null;
+        const data = save.GlobalData;
+        const cells = data.GameStatistics._gameStatistics?._cells;
+        const earned = Array.isArray(cells) ? cells.find(entry => entry?.Key === 0)?.Value?.Value : null;
+        const nonnegative = value => Number.isFinite(value) ? Math.max(0, Math.floor(value)) : null;
+        const purchases = [...purchaseCounts(save).values()].reduce((sum, count) => sum + count, 0);
+        return {
+            // Earned_Money = 0. Match the float division in LeaderboardUpdater.CalculateScore.
+            score: nonnegative(Math.fround(Math.fround(earned ?? 0) / 10)),
+            purchases, catches: nonnegative(data.StoryData?._catchCount),
+            gold: nonnegative(data.Wallet._currentValue), pearls: nonnegative(data.Pearls?._currentValue)
+        };
+    }
+
+    function retainsPurchases(candidateJson, originalJson) {
+        const original = parseSave(originalJson);
+        const candidate = parseSave(candidateJson);
+        if (!original || !candidate)
+            return !original;
+        if (original.GlobalData.AdsEnabled === false && candidate.GlobalData.AdsEnabled === true)
+            return false;
+        const counts = purchaseCounts(candidate);
+        for (const [product, count] of purchaseCounts(original)) {
+            if ((counts.get(product) ?? 0) < count)
+                return false;
+        }
+        const tokens = new Set(savedReceiptTokens(candidate));
+        return savedReceiptTokens(original).every(token => tokens.has(token));
+    }
+
+    function samePlaythrough(older, newer) {
+        if (older.saveLineage && newer.saveLineage && older.saveLineage !== newer.saveLineage) return false;
+        if (/^[a-f0-9]{32}$/i.test(older.saveLineage) && older.saveLineage === newer.saveLineage) return true;
+        const previous = older.GlobalData;
+        const current = newer.GlobalData;
+        // Published saves can share the default seed of zero. A receipt or a retained, randomly rolled item can corroborate them.
+        if (Number.isSafeInteger(previous.GameSeed) && previous.GameSeed > 0 && previous.GameSeed === current.GameSeed) return true;
+        const tokens = new Set(savedReceiptTokens(newer));
+        if (savedReceiptTokens(older).some(token => token && tokens.has(token))) return true;
+        const items = current.InventoryData?._items;
+        if (!Array.isArray(items) || !Array.isArray(previous.InventoryData?._items)) return false;
+        const rolled = new Set(items.map(comparableProgress));
+        return previous.InventoryData._items.some(item => {
+            const mass = item?._massKg * 100;
+            const condition = item?._condition01 * 1000;
+            const randomRoll = Number.isSafeInteger(item?._dirtSeed) && item._dirtSeed > 0
+                || Math.abs(mass - Math.round(mass)) > 0.01 && Math.abs(condition - Math.round(condition)) > 0.001;
+            return Number.isSafeInteger(item?._uid) && item._uid > 0 && item._definitionId && randomRoll
+                && rolled.has(comparableProgress(item));
+        });
+    }
+
+    function savedReceiptTokens(save) {
+        const receipts = save?.GlobalData.InappsCountData?._receipts;
+        return Array.isArray(receipts) ? receipts.map(receipt => receipt?._token).filter(token => typeof token === 'string') : [];
+    }
+
+    function receiptTokens(json) {
+        return new Set(savedReceiptTokens(parseSave(json)));
+    }
+
+    return {
+        cloudRecord, isSave, parseSave, normalize, revision, withFields, read, write, readOwned, readArchive, writeArchive,
+        readArchives, keysOf, otherAccounts, retainsPurchases, receiptTokens, hasSameProgress, sameArchive, samePlaythrough,
+        summary, discardSuperseded, discardArchives, packBranch, readBranches, activeBranches,
+    };
+})();
+
+</script>
+<!-- Additional head modules -->
+</head>
+<body class="dark">
+<div id="unity-container" class="unity-desktop">
+<canvas id="unity-canvas"></canvas>
+</div>
+<div id="loading-cover" style="display:none;">
+<div id="unity-loading-bar">
+
+<div id="unity-progress-bar-empty">
+<div id="unity-progress-bar-full"></div>
+</div>
+</div>
+</div>
+<button type="button" id="save-review" class="save-button" hidden=""></button>
+<p id="save-status" role="status" hidden=""></p>
+<div id="save-dialog" hidden="" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="save-title" aria-describedby="save-message">
+<section class="save-sheet">
+<header class="save-header">
+<h1 id="save-title"></h1>
+<p id="save-account-score" hidden=""></p>
+</header>
+<div class="save-body">
+<p id="save-message"></p>
+<div id="save-actions"></div>
+</div>
+</section>
+</div>
+<!-- Additional body modules -->
+<script>
+
+    const buildUrl = "Build";
+    const loaderUrl = buildUrl + "/game.loader.js";
+    const config = {
+        dataUrl: buildUrl + "/game.data.unityweb",
+        frameworkUrl: buildUrl + "/game.framework.js.unityweb",
+        codeUrl: buildUrl + "/game.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Anton und Co",
+        productName: "game",
+        productVersion: "2.0.0",
+    };
+
+    const container = document.querySelector("#unity-container");
+    const canvas = document.querySelector("#unity-canvas");
+    const saveStatus = document.querySelector("#save-status");
+    const loadingCover = document.querySelector("#loading-cover");
+    const progressBarEmpty = document.querySelector("#unity-progress-bar-empty");
+    const progressBarFull = document.querySelector("#unity-progress-bar-full");
+
+    if (typeof ResizeObserver === 'function') {
+        // Keep the playable area within 25:10 while the status row takes up space.
+        const gameViewport = new ResizeObserver(() => {
+            canvas.style.maxWidth = saveStatus.hidden ? '' : `${container.clientHeight * 2.5}px`;
+        });
+        gameViewport.observe(container);
+    }
+
+
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        container.className = "unity-mobile";
+    }
+
+
+    loadingCover.style.display = "";
+
+    canvas.addEventListener("touchstart", () => { window.focus() });
+    canvas.addEventListener("pointerdown", () => { window.focus() });
+
+    let player;
+    let myGameInstance = null;
+    const permanentProductIds = new Set(['reinforced_gear', 'no_ads']);
+    const legacyProductIds = new Set();
+    const consumableProductIds = new Set();
+    const shopReceipts = new Map();
+    const consumedReceipts = new Set();
+    const consumeRetries = [2000, 10000, 60000, 300000];
+    const productCodes = new Map();
+    const productTitles = new Map();
+    let shopProductsConfigured = false;
+    let payments = null;
+    let paymentsRequest = null;
+    let permanentOffersRequest = null;
+    let permanentPurchasePending = null;
+    let saveSession = null;
+    const playerSaveWrites = new WeakMap();
+    const reportedSaveCauses = new Set();
+    const rejectedUnityStarts = ReadRejectedStarts();
+    let saveUiText;
+    let saveStartupPending = false;
+    let accountSelectionOpen = false;
+    let accountSelectionAt = 0;
+    const legacySaveKey = 'savesData';
+    const deviceSaveKey = 'savesData:device';
+    const activeOwnerKey = 'cfActiveSaveOwner';
+    const scoreLeaderboard = 'MainScoreLeaderboard';
+    const cloudSaveInterval = 25000;
+    const cloudByteLimit = 190000;
+    const saveRequestTimeout = 8000;
+    const cloudReadTimeout = 12000;
+    const cloudWriteTimeout = 20000;
+    const ownerCheckLifetime = 60000;
+    const ownerCheckRetries = [5000, 10000, 20000, 30000];
+    const ownerReturnConfirmation = 8000;
+    const shopRetryInterval = 60000;
+    // Of the 20 getPlayer calls the SDK allows in five minutes. The shop never takes the calls that detect another account.
+    const ownerCheckLimits = { shop: 12, write: 15, foreground: 18, payment: 20 };
+    const unitySaveStartTimeout = 45000;
+    let promptCanShow = false;
+    let reviewCanShow = false;
+    let initGame = false;
+    let photoSizeForInit;
+    let scopesForInit;
+    let nowFullAdOpen = false;
+
+    window.addEventListener('beforeunload', FlushSaveOnExit);
+    document.addEventListener('visibilitychange', () => {
+        if (saveSession?.pendingLoad) WatchUnitySaveStart(saveSession);
+        if (document.visibilityState === 'hidden')
+            FlushSaveOnExit();
+        else
+            ResumeForegroundSave();
+    });
+    window.addEventListener('pagehide', () => {
+        FlushSaveOnExit();
+        if (saveSession)
+            saveSession.departing = true;
+    });
+    window.addEventListener('pageshow', event => {
+        if (event.persisted)
+            window.location.reload();
+        else if (saveSession)
+            saveSession.departing = false;
+    });
+
+    window.addEventListener('online', () => {
+        if (!saveSession?.ready) return;
+        if (saveSession.player && (HasCloudWork(saveSession) || !saveSession.verified)) ScheduleCloudSave(saveSession, 0);
+    });
+
+    // Input in the game means that the account dialog is gone, even if the SDK never reported that.
+    window.addEventListener('pointerdown', () => {
+        const since = accountSelectionOpen ? accountSelectionAt : saveSession?.suspendedAt;
+        if (since && !saveSession?.conflict && !saveSession?.reloading && Date.now() - since > 3000) {
+            accountSelectionAt = Date.now();
+            if (saveSession) saveSession.suspendedAt = Date.now();
+            window.location.reload();
+        }
+    }, true);
+
+    function ResumeForegroundSave() {
+        const session = saveSession;
+        if (!session) return;
+        session.departing = false;
+        session.blurredAt = null;
+        session.ownerTarget = null;
+        session.ownerVerification = null;
+        session.proofId = (session.proofId ?? 0) + 1;
+        RecheckForegroundSaveOwner();
+        if (session.ready && session.newerSave && !session.suspended) {
+            session.newerSave = false;
+            KeepDraft(session);
+            ScheduleCloudSave(session, 0);
+        }
+    }
+
+    // Saves that could not start in this tab are skipped after a reload as well.
+    function ReadRejectedStarts() {
+        try {
+            return new Map(JSON.parse(window.sessionStorage.getItem('cfRejectedSaves') || '[]')
+                .map(([key, list]) => [key, new Set(list)]));
+        } catch (_) {
+            return new Map();
+        }
+    }
+
+    function StoreRejectedStarts() {
+        try {
+            const value = JSON.stringify([...rejectedUnityStarts].map(([key, list]) => [key, [...list].filter(id => id !== 'new')]));
+            window.sessionStorage.setItem('cfRejectedSaves', value);
+            return window.sessionStorage.getItem('cfRejectedSaves') === value;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    window.onfocus = () => {
+        ResumeForegroundSave();
+        if (myGameInstance != null) {
+            myGameInstance.SendMessage('AudioProducer', 'OnWindowFocus');
+            console.log('window focus js');
+        }
+    };
+
+    window.onblur = () => {
+        // Another window can switch the account now. The last proof only covers the save of this very moment.
+        if (saveSession) saveSession.blurredAt = Date.now();
+        if (myGameInstance != null) {
+            myGameInstance.SendMessage('AudioProducer', 'OnWindowBlur');
+            console.log('window blur js');
+        }
+    };
+
+    const script = document.createElement("script");
+
+    function ShowStartupError(error) {
+        console.error(error);
+        loadingCover.style.display = 'none';
+        saveStatus.textContent = error.message || String(error);
+        saveStatus.hidden = false;
+    }
+    script.onerror = () => ShowStartupError(new Error('Could not load the local Unity loader.'));
+    function LaunchUnity() {
+        return Promise.resolve().then(() => createUnityInstance(canvas, config, (progress) => {
+            progressBarFull.style.width = `${100 * progress}%`;
+        })).then((unityInstance) => {
+            loadingCover.style.display = "none";
+            progressBarEmpty.style.display = "";
+            myGameInstance = unityInstance;
+            StartSaveInitialization();
+
+        });
+    }
+    script.onload = () => LaunchUnity().catch(ShowStartupError);
+
+    async function RestartUnityAfterRejectedSave(session, error) {
+        ReportSaveError('unity_save_start', error);
+        rejectedUnityStarts.set(session.key, session.rejectedSaves);
+        session.suspended = true;
+        saveSession = null;
+        const failedInstance = myGameInstance;
+        myGameInstance = null;
+        loadingCover.style.display = '';
+        try {
+            // A system may already have attached listeners or modified the scene. Retry in a clean runtime.
+            await SaveRequest(() => failedInstance.Quit(), 'Unity shutdown');
+            initGame = false;
+            saveStartupPending = false;
+            shopProductsConfigured = false;
+            shopReceipts.clear();
+            await LaunchUnity();
+        } catch (restartError) {
+            ReportSaveError('unity_save_restart', restartError);
+            if (StoreRejectedStarts() && ReloadForSave(session, 'unity_restart')) return;
+            ShowSaveRetry();
+        }
+    }
+
+    function SaveRequest(operation, label, limit = saveRequestTimeout) {
+        let timer;
+        const timeout = new Promise((_, reject) => {
+            timer = setTimeout(() => {
+                const error = new Error(label + ' timed out');
+                error.name = 'TimeoutError';
+                reject(error);
+            }, limit);
+        });
+        return Promise.race([Promise.resolve().then(operation), timeout]).finally(() => clearTimeout(timer));
+    }
+
+
+    function InitSDK(photoSize, scopes) {
+        console.log('Init GAME');
+        initGame = true;
+        photoSizeForInit = photoSize;
+        scopesForInit = scopes;
+
+        StartSaveInitialization();
+
+        if (nowFullAdOpen == true && myGameInstance) {
+            myGameInstance.SendMessage('YandexGame', 'OpenFullAd');
+        }
+    }
+
+    function StartSaveInitialization() {
+        if (!myGameInstance || !initGame || saveStartupPending) return;
+        saveStartupPending = true;
+        RequestingEnvironmentData();
+        myGameInstance.SendMessage('YandexGame', 'PrepareWebSaveUi');
+        OpenOfflineSave();
+    }
+
+    // Потолок плотности пикселей телефона — флаги Яндекса iphone_max_pixel_ratio и android_max_pixel_ratio (число 1–4,
+    // например 2), у каждой платформы свой. Нет флага или мусор — потолок по умолчанию: на iPhone 2, на Android 2.8
+    // (действует с запуска, до ответа флагов). WebGL дорог в полном разрешении экрана (devicePixelRatio 3). Применяет jslib
+    // (SetCanvasRenderScale); потолок, заданный раньше первого вызова, тот возьмёт сам.
+    const isIPhone = /iPhone|iPod/i.test(navigator.userAgent);
+    const isAndroid = !isIPhone && /Android/i.test(navigator.userAgent);
+    const pixelRatioFlag = isIPhone ? 'iphone_max_pixel_ratio' : isAndroid ? 'android_max_pixel_ratio' : null;
+    const defaultMaxPixelRatio = isIPhone ? 2 : isAndroid ? 2.8 : 0;
+
+    if (defaultMaxPixelRatio > 0)
+        window.__maxDevicePixelRatio = defaultMaxPixelRatio;
+
+    function ApplyPixelRatioFlag(flags) {
+        if (pixelRatioFlag === null)
+            return;
+
+        const value = parseFloat(flags ? flags[pixelRatioFlag] : undefined);
+        const max = value >= 1 && value <= 4 ? value : defaultMaxPixelRatio;
+
+        if (window.__maxDevicePixelRatio === max)
+            return;
+
+        window.__maxDevicePixelRatio = max;
+
+        if (typeof window.__applyCanvasRenderScale === 'function')
+            window.__applyCanvasRenderScale();
+    }
+
+    // Удалённая настройка частоты рекламы (Флаги и эксперименты в консоли Яндекса).
+    // Ответ уходит в игру одной JSON-строкой; при любой ошибке игра остаётся на своих значениях.
+    function RequestAdFlags() {
+        myGameInstance?.SendMessage('AdsShower', 'ReceiveAdFlags', '{}');
+    }
+
+    function RequestServerTime() {
+        myGameInstance?.SendMessage('ServerTimeHandler', 'ReceiveTimeMs', String(Date.now()));
+    }
+
+
+    function RequestWebCursorLockstate() {
+        try
+        {
+            if (initGame)
+            {
+
+                if (document.pointerLockElement === canvas) {
+                    myGameInstance.SendMessage('WebCursorLockFixer', 'CursorIsLocked');
+                }
+                else {
+                    myGameInstance.SendMessage('WebCursorLockFixer', 'CursorIsUnlocked');
+                }
+            }
+        } catch (e) {
+            console.error('crash web cursor lockstate request: ', e.message);
+        }
+    }
+
+    async function RequestPlayer(scopes, ownerRequests, attempts) {
+        for (let attempt = 1; ; attempt++) {
+            try {
+                ownerRequests.push(Date.now());
+                let current = await SaveRequest(() => ysdk.getPlayer({ scopes }), 'SDK player lookup');
+                // The SDK can report a guest for a moment. Publish a guest only after a second look.
+                if (current.isAuthorized() === false && !accountSelectionOpen) {
+                    ownerRequests.push(Date.now());
+                    current = await SaveRequest(() => ysdk.getPlayer({ scopes }), 'SDK guest confirmation');
+                }
+                const id = current.getUniqueID();
+                if (typeof current.isAuthorized() !== 'boolean' || typeof id !== 'string' || !id.trim())
+                    throw new Error('Missing SDK player ID');
+                return current;
+            } catch (error) {
+                if (attempt >= attempts || accountSelectionOpen) throw error;
+                await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+            }
+        }
+    }
+
+    function ProfileKey(activePlayer) {
+        return `${legacySaveKey}:${activePlayer.isAuthorized() ? 'account' : 'guest'}:${encodeURIComponent(activePlayer.getUniqueID())}`;
+    }
+
+    async function InitPlayer(photoSize, scopes, confirmedPlayer) {
+        const ownerRequests = [];
+        try {
+            const activePlayer = confirmedPlayer ?? await RequestPlayer(scopes, ownerRequests, 3);
+            if (accountSelectionOpen) return;
+            const key = ProfileKey(activePlayer);
+            saveSession = { key, authorized: activePlayer.isAuthorized(), rejectedSaves: rejectedUnityStarts.get(key),
+                ready: false, suspended: false, timer: null, ownerRequests };
+            AttachPlayer(saveSession, activePlayer, photoSize, scopes);
+        } catch (error) {
+            console.warn('Could not initialize save owner:', error);
+            ReportSaveError('player_initialization', error);
+            if (!accountSelectionOpen && !saveSession?.pendingLoad && !saveSession?.ready) OpenOfflineSave();
+        }
+    }
+
+    function AttachPlayer(session, activePlayer, photoSize, scopes) {
+        const { key } = session;
+        player = session.player = activePlayer;
+        session.id = activePlayer.getUniqueID();
+        const authorized = session.authorized;
+        if (authorized) session.accountCloudKey = 'cfAccountSave312_' + GrantKey(session.id).slice('cfGrant1_'.length);
+        YandexSaveStorage.write(GetSaveStorage(), activeOwnerKey, key);
+        window.addEventListener('storage', event => {
+            if (saveSession !== session) return;
+            if (event.key === activeOwnerKey && event.newValue && event.newValue !== key) {
+                // The marker is a hint from another tab. Only the SDK decides who plays here.
+                session.ownerTarget = null;
+                VerifySaveOwner(session);
+            }
+            if (event.key === key + ':pending-purchases')
+                SchedulePendingCheckoutRetry(session);
+            if (authorized && event.key?.startsWith('cfPaymentOwner1:')) {
+                const binding = ReadReceiptOwner(event.key.slice('cfPaymentOwner1:'.length));
+                if (binding?.awaitingSdkOwner === true && binding.source !== key) {
+                    session.retryOtherCheckout = true;
+                    session.checkoutRetryCount = 0;
+                    SchedulePendingCheckoutRetry(session);
+                }
+            }
+        });
+        InitPayments();
+        let name = 'anonymous';
+        let photo = 'null';
+        try {
+            if (authorized && scopes) {
+                name = activePlayer.getName() || name;
+                photo = activePlayer.getPhoto(photoSize) || photo;
+            }
+        } catch (_) { /* The profile card is optional. */ }
+        myGameInstance.SendMessage('YandexGame', 'SetInitializationSDK', JSON.stringify({
+            playerAuth: authorized ? 'resolved' : 'rejected',
+            playerName: name,
+            playerId: session.id,
+            playerPhoto: photo,
+        }));
+    }
+
+    // Without the platform the last profile of this browser continues locally. Its draft has the highest
+    // number, so the next sync of that profile brings the progress to the cloud.
+    function OpenOfflineSave() {
+        if (saveSession?.ready || saveSession?.pendingLoad) return;
+        const last = YandexSaveStorage.read(GetSaveStorage(), activeOwnerKey).json;
+        let key = deviceSaveKey;
+        let authorized = false;
+        if (/^savesData:(account|guest):[^:]+$/.test(last ?? '')) {
+            const candidate = { key: last, authorized: last.startsWith(legacySaveKey + ':account:') };
+            if (CollectSaves(candidate, null).own.some(copy => copy.save.saveOwner === last))
+                ({ key, authorized } = candidate);
+        }
+        saveSession = { key, authorized, unowned: key === deviceSaveKey, player: null, ready: false, suspended: false, timer: null,
+            ownerRequests: [], rejectedSaves: rejectedUnityStarts.get(key), cloudAtLoad: { status: 'failed', unavailable: true } };
+        ReportSaveError('offline_start', 'The game started without a platform profile');
+        OpenSelectedSave(saveSession);
+
+    }
+
+    function PauseSaveSession() {
+        if (!saveSession || saveSession.suspended)
+            return;
+        saveSession.suspended = true;
+        saveSession.suspendedAt = Date.now();
+        clearTimeout(saveSession.timer);
+        if (saveSession.ready)
+            myGameInstance.SendMessage('YandexGame', 'SnapshotWebSave');
+    }
+
+    function RecheckForegroundSaveOwner() {
+        const session = saveSession;
+        if (!session?.ready || !session.player || session.suspended || session.conflict || session.departing
+            || document.visibilityState === 'hidden')
+            return;
+        const now = Date.now();
+        if (now - (session.lastForegroundOwnerCheck ?? -Infinity) < 1000)
+            return;
+        session.lastForegroundOwnerCheck = now;
+        session.ownerProofAttempts = 0;
+        ProveForegroundOwner(session);
+    }
+
+    // After every return the profile must be proven again. An unanswered or postponed check repeats until it is.
+    async function ProveForegroundOwner(session, isConfirmation = false) {
+        clearTimeout(session.ownerProofTimer);
+        session.ownerProofTimer = null;
+        if (session !== saveSession || session.suspended || session.conflict || document.visibilityState === 'hidden')
+            return;
+        const proven = navigator.onLine !== false && await VerifySaveOwner(session, 'foreground');
+        if (session !== saveSession || session.suspended || session.conflict || session.ownerProofTimer)
+            return;
+        if (!proven) {
+            const delay = ownerCheckRetries[Math.min(session.ownerProofAttempts++, ownerCheckRetries.length - 1)];
+            session.ownerProofTimer = setTimeout(() => ProveForegroundOwner(session, isConfirmation), delay);
+            return;
+        }
+        // The SDK may still report the previous account right after the switch.
+        if (!isConfirmation && session.ownerRequests.length < ownerCheckLimits.shop)
+            session.ownerProofTimer = setTimeout(() => ProveForegroundOwner(session, true), ownerReturnConfirmation);
+        if (HasCloudWork(session) || !session.verified) {
+            session.nextOwnerCheck = 0;
+            ScheduleCloudSave(session, session.verified
+                ? Math.max(0, cloudSaveInterval - (Date.now() - (session.lastCloudAttempt ?? 0))) : 0);
+        }
+    }
+
+    function FlushSaveOnExit() {
+        const session = saveSession;
+        if (!session?.ready || session.suspended || session.conflict)
+            return;
+
+        myGameInstance.SendMessage('YandexGame', 'SnapshotWebSave');
+        if (session.latest && !session.persisted) KeepDraft(session);
+        if (session.reloading) return;
+        clearTimeout(session.timer);
+        session.timer = null;
+        if (HasCloudWork(session))
+            WriteCloudSave(session);
+    }
+
+    function InitSaveAccountEvents() {
+        const opened = ysdk.EVENTS?.ACCOUNT_SELECTION_DIALOG_OPENED;
+        const closed = ysdk.EVENTS?.ACCOUNT_SELECTION_DIALOG_CLOSED;
+        if (!opened || !closed)
+            return;
+        ysdk.on(opened, () => {
+            accountSelectionOpen = true;
+            accountSelectionAt = Date.now();
+            PauseSaveSession();
+        });
+        ysdk.on(closed, () => {
+            if (accountSelectionOpen)
+                window.location.reload();
+        });
+    }
+
+    async function OpenAuthDialog() {
+        const session = saveSession;
+        if (!session?.ready || session.suspended)
+            return;
+        PauseSaveSession();
+        try {
+            await ysdk.auth.openAuthDialog();
+            if (!accountSelectionOpen)
+                window.location.reload();
+        } catch (error) {
+            if (accountSelectionOpen)
+                return;
+            // Re-read SDK identity on dismissal as well, including choices made outside Unity.
+            window.location.reload();
+        }
+    }
+
+    function FullAdShow() {
+        myGameInstance?.SendMessage('YandexGame', 'CloseFullAd', 'false');
+    }
+
+    function RewardedShow() {
+        myGameInstance?.SendMessage('YandexGame', 'ErrorVideo');
+    }
+
+    function StickyAdActivity() {}
+
+    async function ReadPaymentsHandle() {
+        try {
+            return await ysdk.getPayments();
+        } catch (error) {
+            console.warn('Purchases are not available', error.message);
+            return null;
+        }
+    }
+
+    function InitPayments() {
+        if (!paymentsRequest) {
+            paymentsRequest = ReadPaymentsHandle().then(sdkPayments => {
+                payments = sdkPayments;
+                if (!payments) paymentsRequest = null;
+                return payments;
+            });
+        }
+
+        return paymentsRequest;
+    }
+
+    function BuyPayments(id) {
+        if (permanentProductIds.has(id) || consumableProductIds.has(id) || legacyProductIds.has(id))
+            return BuyPermanentProduct(id);
+        myGameInstance.SendMessage('PaymentsReceiver', 'FinishPermanentPurchase');
+    }
+
+    async function GetPayments() {
+        const session = saveSession;
+        try {
+            const api = await InitPayments();
+            if (!api || !SessionStillCurrent(session)) return;
+            const [products, purchases] = await Promise.all([api.getCatalog(), api.getPurchases()]);
+            if (!SessionStillCurrent(session)) return;
+            const owned = new Set(purchases.filter(purchase => ReceiptForOwner(purchase, session))
+                .map(purchase => purchase.productID));
+            myGameInstance.SendMessage('YandexGame', 'PaymentsEntries', JSON.stringify({
+                id: products.map(product => product.id),
+                title: products.map(product => product.title),
+                description: products.map(product => product.description),
+                imageURI: products.map(product => product.imageURI),
+                priceValue: products.map(product => product.priceValue),
+                consumed: products.map(product => !owned.has(product.id)),
+                priceWithCode: products.map(product => product.price),
+                priceCurrencyImageURL: products.map(product => product.getPriceCurrencyImage())
+            }));
+        } catch (error) {
+            console.warn('Could not load payment catalogue', error.message);
+        }
+    }
+
+    // The Unity catalogue owns product IDs and their permanent/consumable classification.
+    function ConfigureShopProducts(json) {
+        try {
+            const catalog = JSON.parse(json);
+            productCodes.clear();
+            productTitles.clear();
+            for (const entry of catalog.Products || []) {
+                productCodes.set(entry.Id, entry.Code);
+                if (entry.Title) productTitles.set(entry.Code, entry.Title);
+            }
+            permanentProductIds.clear();
+            consumableProductIds.clear();
+            legacyProductIds.clear();
+            for (const id of catalog.Permanent || []) permanentProductIds.add(id);
+            for (const id of catalog.Consumable || []) consumableProductIds.add(id);
+            for (const id of catalog.Legacy || []) legacyProductIds.add(id);
+            shopProductsConfigured = true;
+            if (CanUsePlayerServices()) {
+                RestoreAccountGrants(saveSession);
+                RequestPermanentOffers();
+            }
+        } catch (error) {
+            console.error('Could not configure shop products', error.message);
+        }
+    }
+
+    function DeliverShopReceipt(purchase) {
+        if (!CanUsePlayerServices() || !consumableProductIds.has(purchase.productID)
+            || !purchase.purchaseToken)
+            return false;
+
+        // The SDK list can still contain a receipt consumed by this page.
+        if (consumedReceipts.has(purchase.purchaseToken)) return true;
+
+        const previous = shopReceipts.get(purchase.purchaseToken);
+        if (previous?.player === player && previous.id !== purchase.productID)
+            return false;
+        if (previous?.player === player && previous.acknowledged) {
+            if (!previous.listedForOwner) {
+                previous.listedForOwner = true;
+                ConsumeSavedShopReceipts(saveSession);
+            }
+            return true;
+        }
+
+        TrackShopReceipt(purchase.purchaseToken, purchase.productID, false, true);
+        myGameInstance.SendMessage('PaymentsReceiver', 'ReceiveConsumablePurchase', JSON.stringify({
+            Id: purchase.productID, Token: purchase.purchaseToken,
+        }));
+        return true;
+    }
+
+    function TrackShopReceipt(token, id, acknowledged, listedForOwner) {
+        shopReceipts.set(token, { id, player, acknowledged, listedForOwner, consuming: false, attempts: 0 });
+    }
+
+    function ReceiptForOwner(purchase, session, remember = false) {
+        const tag = purchase.developerPayload;
+        const ownTag = 'cfOwner1:' + session.key;
+        const token = purchase.purchaseToken;
+        const binding = token ? ReadReceiptOwner(token) : null;
+        const acceptedTag = binding?.sdkOwnerConfirmed === true ? 'cfOwner1:' + binding.source : ownTag;
+        if (typeof tag === 'string' && tag.startsWith('cfOwner1:') && tag !== acceptedTag)
+            return false;
+        if (!token) return !session.requireReceiptOwner || tag === ownTag;
+        if (binding) return ReceiptBindingMatches(binding, session, purchase.productID);
+        if (session.requireReceiptOwner && tag !== ownTag && !session.grants?.has(token))
+            return false;
+        if (remember) YandexSaveStorage.write(GetSaveStorage(), 'cfPaymentOwner1:' + token, session.key);
+        return true;
+    }
+
+    function ReadReceiptOwner(token) {
+        const record = YandexSaveStorage.read(GetSaveStorage(), 'cfPaymentOwner1:' + token);
+        if (record.status !== 'valid') return null;
+        if (record.json.startsWith('{')) {
+            try {
+                const binding = JSON.parse(record.json);
+                if (binding?.source && binding.owner && binding.product) return binding;
+            } catch (_) { /* Keep an unreadable owner record from being assigned again. */ }
+        }
+        return { owner: record.json };
+    }
+
+    function ReceiptBindingMatches(binding, session, product) {
+        // Only the new checkout flow can confirm a recipient different from the checkout profile.
+        return !binding || binding.owner === session.key
+            && (!binding.source || binding.source === session.key || binding.sdkOwnerConfirmed === true)
+            && (!binding.product || binding.product === product);
+    }
+
+    function ReadPendingCheckoutReceipts(session) {
+        const saved = YandexSaveStorage.read(GetSaveStorage(), session.key + ':pending-purchases');
+        try {
+            const entries = saved.status === 'valid' ? JSON.parse(saved.json) : null;
+            return new Map(Array.isArray(entries)
+                ? entries.filter(entry => Array.isArray(entry) && entry.length === 2
+                    && entry.every(value => typeof value === 'string' && value.length))
+                : []);
+        } catch (_) {
+            return new Map();
+        }
+    }
+
+    function RememberPendingCheckoutReceipt(session, id, purchase) {
+        if (purchase?.productID !== id || typeof purchase.purchaseToken !== 'string' || !purchase.purchaseToken
+            || purchase.developerPayload !== 'cfOwner1:' + session.key || !ReceiptForOwner(purchase, session))
+            return 'SDK receipt did not match the checkout';
+
+        // The checkout callback may arrive after the session was suspended. Keep only its receipt reference.
+        const pending = ReadPendingCheckoutReceipts(session);
+        pending.set(purchase.purchaseToken, id);
+        session.checkoutRetryCount = 0;
+        const stored = YandexSaveStorage.write(GetSaveStorage(), session.key + ':pending-purchases', JSON.stringify([...pending]));
+        if (stored && session.authorized && !ReadReceiptOwner(purchase.purchaseToken)) {
+            const binding = { source: session.key, owner: session.key, product: id, awaitingSdkOwner: true };
+            YandexSaveStorage.write(GetSaveStorage(), 'cfPaymentOwner1:' + purchase.purchaseToken, JSON.stringify(binding));
+        }
+        return stored ? 'receipt retained for retry' : 'browser storage unavailable';
+    }
+
+    function ConfirmListedReceipt(purchase, session) {
+        const { purchaseToken: token, productID: product, developerPayload: tag } = purchase;
+        const binding = token ? ReadReceiptOwner(token) : null;
+        if (binding?.awaitingSdkOwner !== true)
+            return ReceiptForOwner(purchase, session, true);
+
+        if (!session.authorized || product !== binding.product || (tag && tag !== 'cfOwner1:' + binding.source)
+            || ReadPendingCheckoutReceipts({ key: binding.source }).get(token) !== product)
+            return false;
+
+        // The caller verified this account on both sides of getPurchases(). Pin the recipient before delivery.
+        const confirmed = { source: binding.source, owner: session.key, product, sdkOwnerConfirmed: true };
+        return YandexSaveStorage.write(GetSaveStorage(), 'cfPaymentOwner1:' + token, JSON.stringify(confirmed));
+    }
+
+    function ForgetPendingCheckoutReceipt(session, token) {
+        const binding = token ? ReadReceiptOwner(token) : null;
+        const source = binding?.sdkOwnerConfirmed === true && binding.owner === session.key
+            ? { key: binding.source } : session;
+        const pending = ReadPendingCheckoutReceipts(source);
+        if (pending.delete(token))
+            YandexSaveStorage.write(GetSaveStorage(), source.key + ':pending-purchases', JSON.stringify([...pending]));
+    }
+
+    function ResumeSavedCheckoutReceipts(session, pending, savedTokens) {
+        if (!pending.size || !YandexSaveStorage.isSave(session.latest)
+            || JSON.parse(session.latest).saveOwner !== session.key)
+            return;
+        const stored = YandexSaveStorage.readOwned(GetSaveStorage(), session.key);
+        if (stored.status !== 'valid' || JSON.parse(stored.json).saveOwner !== session.key)
+            return;
+        const storedTokens = YandexSaveStorage.receiptTokens(stored.json);
+        const cloudTokens = YandexSaveStorage.receiptTokens(session.base);
+
+        let needsCloudGrant = false;
+        for (const [token, id] of pending) {
+            const binding = ReadReceiptOwner(token);
+            const cloudProduct = session.grants?.get(token);
+            if (shopReceipts.has(token) || !consumableProductIds.has(id) || !savedTokens.has(token)
+                || !storedTokens.has(token) || !binding || !ReceiptBindingMatches(binding, session, id)
+                || (cloudProduct && cloudProduct !== id))
+                continue;
+            // A confirmed local grant can be uploaded even if the SDK lists the token under another profile.
+            TrackShopReceipt(token, id, true, false);
+            if (!needsCloudGrant)
+                needsCloudGrant = !cloudProduct || !cloudTokens.has(token);
+        }
+        if (needsCloudGrant) {
+            session.flushRequested = true;
+            ScheduleCloudSave(session, 0);
+        }
+    }
+
+    function SchedulePendingCheckoutRetry(session) {
+        const delays = [2000, 5000, 15000];
+        const count = session.checkoutRetryCount ?? 0;
+        if (permanentPurchasePending || session.checkoutRetryTimer || count >= delays.length
+            || !CanUsePlayerServices(session) || (!session.retryOtherCheckout && !ReadPendingCheckoutReceipts(session).size))
+            return;
+        session.checkoutRetryCount = count + 1;
+        session.checkoutRetryTimer = setTimeout(async () => {
+            try {
+                await RestorePermanentPurchases(session);
+            } finally {
+                session.checkoutRetryTimer = null;
+                if (session.checkoutRetryCount >= delays.length)
+                    session.retryOtherCheckout = false;
+                SchedulePendingCheckoutRetry(session);
+            }
+        }, delays[count]);
+    }
+
+    function AcknowledgeShopReceipt(token) {
+        const receipt = shopReceipts.get(token);
+        if (!receipt || receipt.player !== player)
+            return;
+        receipt.acknowledged = true;
+    }
+
+    // Separate SDK fields let simultaneous grants survive writes to "saves" and to other receipt fields.
+    // Escaping the underscore as well makes this a reversible, collision-free key for an opaque token.
+    function GrantKey(token) {
+        return 'cfGrant1_' + token.replace(/[^A-Za-z0-9]/gu, ch => '_' + ch.codePointAt(0).toString(16) + '_');
+    }
+
+    function ReadAccountGrants(data, owner) {
+        const grants = new Map();
+        for (const [key, value] of Object.entries(data)) {
+            if (key.startsWith('cfGrant1_') && value?.owner === owner && typeof value.token === 'string'
+                && value.token && typeof value.product === 'string' && value.product && key === GrantKey(value.token))
+                grants.set(value.token, value.product);
+        }
+        return grants;
+    }
+
+    function RestoreAccountGrants(session) {
+        if (!CanUsePlayerServices(session) || !shopProductsConfigured)
+            return;
+        const present = YandexSaveStorage.receiptTokens(session.latest);
+        ResumeSavedCheckoutReceipts(session, ReadPendingCheckoutReceipts(session), present);
+        for (const [token, product] of session.grants ?? []) {
+            if (!present.has(token) && consumableProductIds.has(product)
+                && ReceiptBindingMatches(ReadReceiptOwner(token), session, product)) {
+                myGameInstance.SendMessage('PaymentsReceiver', 'ReceiveConsumablePurchase', JSON.stringify({
+                    Id: product, Token: token,
+                }));
+            }
+        }
+    }
+
+    function PurchaseFields(session, json) {
+        const fields = { saves: [json] };
+        const tokens = YandexSaveStorage.receiptTokens(json);
+        for (const [token, receipt] of shopReceipts) {
+            if (receipt.player === session.player && receipt.acknowledged && tokens.has(token)
+                && !session.grants?.has(token) && ReceiptBindingMatches(ReadReceiptOwner(token), session, receipt.id))
+                fields[GrantKey(token)] = { owner: session.key, token, product: receipt.id };
+        }
+        return fields;
+    }
+
+    async function ConsumeSavedShopReceipts(session) {
+        if (!shopReceipts.size || !CanUsePlayerServices(session) || !session.base)
+            return;
+
+        const stored = YandexSaveStorage.readOwned(GetSaveStorage(), session.key);
+        if (stored.status !== 'valid')
+            return;
+
+        const confirmedTokens = YandexSaveStorage.receiptTokens(session.base);
+        const storedTokens = YandexSaveStorage.receiptTokens(stored.json);
+        const pending = [...shopReceipts].filter(([token, receipt]) => receipt.acknowledged && receipt.listedForOwner
+            && !receipt.consuming && !(receipt.retryAt > Date.now()) && receipt.player === session.player && session.grants?.get(token) === receipt.id
+            && confirmedTokens.has(token) && storedTokens.has(token));
+        if (!pending.length)
+            return;
+
+        for (const [, receipt] of pending)
+            receipt.consuming = true;
+
+        try {
+            const target = await VerifySaveOwner(session, 'shop-start');
+            if (!target || !CanUsePlayerServices(session)) return;
+            const sdkPayments = await ReadPaymentsHandle();
+            if (!sdkPayments || !CanUsePlayerServices(session)) return;
+
+            const keys = ['saves', ...pending.map(([token]) => GrantKey(token))];
+            let data = await target.getData(keys);
+            if (keys.some(key => data?.[key] == null))
+                data = await ReadPlayerSaveData(target);
+            if (!CanUsePlayerServices(session) || !await VerifySaveOwner(session, 'shop') || !CanUsePlayerServices(session))
+                return;
+            const cloud = YandexSaveStorage.cloudRecord(data);
+            if (cloud.status !== 'valid' || JSON.parse(cloud.json).saveOwner !== session.key)
+                return;
+            const cloudTokens = YandexSaveStorage.receiptTokens(cloud.json);
+            const cloudGrants = ReadAccountGrants(data, session.key);
+
+            // Recheck the active cloud and owner on every attempt, including retries.
+            await Promise.all(pending.map(async ([token, receipt]) => {
+                if (cloudGrants.get(token) !== receipt.id || !cloudTokens.has(token)
+                    || !ReceiptBindingMatches(ReadReceiptOwner(token), session, receipt.id))
+                    return;
+                try {
+                    await sdkPayments.consumePurchase(token);
+                    consumedReceipts.add(token);
+                    if (shopReceipts.get(token) === receipt)
+                        shopReceipts.delete(token);
+                    ForgetPendingCheckoutReceipt(session, token);
+                } catch (error) {
+                    receipt.retryAt = Date.now() + consumeRetries[Math.min(receipt.attempts, consumeRetries.length - 1)];
+                    console.warn('Could not consume saved shop purchase', error.message);
+                }
+            }));
+        } catch (error) {
+            console.warn('Could not confirm saved shop purchase', error.message);
+        } finally {
+            // Saves and receipt lists come often. A receipt the SDK refuses waits instead of following each of them.
+            let next = Infinity;
+            for (const [token, receipt] of pending) {
+                receipt.consuming = false;
+                if (shopReceipts.get(token) !== receipt) continue;
+                const delay = consumeRetries[Math.min(receipt.attempts++, consumeRetries.length - 1)];
+                next = Math.min(next, delay);
+            }
+            if (next < Infinity && session === saveSession && !session.conflict)
+                setTimeout(() => ConsumeSavedShopReceipts(session), next);
+        }
+    }
+
+    async function RestorePermanentPurchases(session = saveSession, expected = null) {
+        if (!CanUsePlayerServices(session))
+            return null;
+        try {
+            const sdkPayments = await ReadPaymentsHandle();
+            if (!sdkPayments || !shopProductsConfigured || !await VerifySaveOwner(session, expected ? 'payment' : 'shop-start')
+                || !CanUsePlayerServices(session))
+                return null;
+
+            const purchases = await sdkPayments.getPurchases();
+            if (!CanUsePlayerServices(session) || !await VerifySaveOwner(session, expected ? 'payment' : 'shop')
+                || !CanUsePlayerServices(session))
+                return null;
+            const owned = new Set();
+            const ownerTag = 'cfOwner1:' + session.key;
+            const pending = ReadPendingCheckoutReceipts(session);
+            for (const purchase of purchases) {
+                // An omitted payload is recoverable only for the exact locally recorded receipt in this SDK list.
+                const recorded = !purchase.developerPayload && pending.get(purchase.purchaseToken) === purchase.productID;
+                const ownCheckout = purchase.developerPayload === ownerTag || recorded;
+                if (!expected && purchase.productID === permanentPurchasePending)
+                    continue;
+                if (expected && (purchase.productID !== expected.id || !purchase.purchaseToken
+                    || expected.token && purchase.purchaseToken !== expected.token
+                    || !ownCheckout)) continue;
+                if (!ConfirmListedReceipt(purchase, session)) continue;
+                if (permanentProductIds.has(purchase.productID) || legacyProductIds.has(purchase.productID)) {
+                    owned.add(purchase.productID);
+                    myGameInstance.SendMessage('PaymentsReceiver', 'ReceivePermanentPurchase', purchase.productID);
+                    ForgetPendingCheckoutReceipt(session, purchase.purchaseToken);
+                } else {
+                    const delivered = DeliverShopReceipt(purchase);
+                    if (delivered && expected) owned.add(purchase.productID);
+                }
+            }
+            return owned;
+        } catch (error) {
+            console.warn('Could not restore shop purchases', error.message);
+            return null;
+        } finally {
+            if (!expected)
+                SchedulePendingCheckoutRetry(session);
+        }
+    }
+
+    function RequestPermanentOffers() {
+        window.addEventListener('online', RequestPermanentOffers);
+        window.addEventListener('offline', HidePermanentShop);
+        if (!permanentOffersRequest)
+            permanentOffersRequest = LoadPermanentOffers().finally(() => { permanentOffersRequest = null; });
+
+        return permanentOffersRequest;
+    }
+
+    async function LoadPermanentOffers() {
+        const session = saveSession;
+        for (const delay of [0, 1500, 5000]) {
+            if (delay)
+                await new Promise(resolve => setTimeout(resolve, delay));
+
+            if (navigator.onLine === false || !CanUsePlayerServices(session))
+                break;
+
+            const owned = await RestorePermanentPurchases();
+            if (!owned)
+                continue;
+
+            try {
+                const catalog = await payments.getCatalog();
+                if (navigator.onLine === false || !CanUsePlayerServices(session))
+                    break;
+
+                const offers = catalog.filter(product => (permanentProductIds.has(product.id) || consumableProductIds.has(product.id)) && product.price);
+                SendPermanentCatalog(offers.map(product => product.id));
+
+                for (const product of offers) {
+                    myGameInstance.SendMessage('PaymentsReceiver', 'ReceivePermanentOffer', JSON.stringify({
+                        Id: product.id,
+                        Price: owned.has(product.id) ? '' : product.price,
+                        PriceValue: String(product.priceValue ?? ''),
+                        Currency: product.priceCurrencyCode,
+                    }));
+                }
+                return owned;
+            } catch (error) {
+                console.warn('Could not load permanent offers', error.message);
+            }
+        }
+
+        HidePermanentShop();
+        // A postponed owner check or a temporary failure must not close the shop for the whole session.
+        if (session === saveSession && !session.shopRetry) {
+            session.shopRetry = setTimeout(() => {
+                session.shopRetry = null;
+                if (navigator.onLine !== false && CanUsePlayerServices(session)) RequestPermanentOffers();
+            }, shopRetryInterval);
+        }
+    }
+
+    function HidePermanentShop() {
+        SendPermanentCatalog([]);
+    }
+
+    function SendPermanentCatalog(ids) {
+        myGameInstance.SendMessage('PaymentsReceiver', 'ReceivePermanentCatalog', JSON.stringify({ Ids: ids }));
+    }
+
+    async function RecheckPermanentPurchase(session, id, token) {
+        const expected = { id, token };
+        const owned = await RestorePermanentPurchases(session, expected);
+        if (!owned || owned.has(id))
+            return;
+
+        // A completed payment can appear in the receipt list shortly after the payment window closes.
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        await RestorePermanentPurchases(session, expected);
+    }
+
+    async function BuyPermanentProduct(id) {
+        if (permanentPurchasePending)
+            return;
+        const session = saveSession;
+        if (!CanUsePlayerServices(session)) {
+            myGameInstance.SendMessage('PaymentsReceiver', 'FinishPermanentPurchase');
+            HidePermanentShop();
+            return;
+        }
+
+        permanentPurchasePending = id;
+        let checkoutStatus;
+        let purchase;
+
+        try {
+            const sdkPayments = await ReadPaymentsHandle();
+            if (!sdkPayments || !await VerifySaveOwner(session) || !CanUsePlayerServices(session))
+                return;
+            try {
+                purchase = await sdkPayments.purchase({ id, developerPayload: 'cfOwner1:' + session.key });
+                checkoutStatus = RememberPendingCheckoutReceipt(session, id, purchase);
+            } catch (_) {
+                // A failed callback can still leave a tracked purchase in the platform list.
+                checkoutStatus = 'SDK did not return a receipt';
+            }
+            // The account could change while the checkout was open.
+            session.ownerTarget = null;
+            // The callback carries the tag supplied by this tab. Grant only from the verified account's receipt list.
+            await RecheckPermanentPurchase(session, id, purchase?.productID === id ? purchase.purchaseToken : null);
+        } finally {
+            permanentPurchasePending = null;
+            const recorded = checkoutStatus === 'receipt retained for retry';
+            myGameInstance.SendMessage('PaymentsReceiver', recorded ? 'FinishConfirmedCheckout' : 'FinishPermanentPurchase');
+            if (checkoutStatus && (session.suspended || session.conflict))
+                console.log('Shop checkout interrupted:', checkoutStatus);
+            window.focus();
+            // The portal can return from checkout without raising focus or visibility on the game iframe.
+            if (checkoutStatus && CanUsePlayerServices(session)) {
+                setTimeout(() => {
+                    if (navigator.onLine !== false && CanUsePlayerServices(session))
+                        VerifySaveOwner(session);
+                }, 1500);
+            }
+            SchedulePendingCheckoutRetry(session);
+        }
+    }
+
+    // Plugin callbacks must never consume an unknown or not-yet-saved receipt.
+    function ConsumePurchase(id) {
+        if (!shopProductsConfigured || !consumableProductIds.has(id))
+            return;
+        RequestPermanentOffers();
+    }
+
+    function ConsumePurchases() {
+        if (shopProductsConfigured)
+            RequestPermanentOffers();
+    }
+
+    function SetSaveUiText(json) {
+        saveUiText = JSON.parse(json);
+    }
+
+    function SaveText(tag, css, content) {
+        const element = document.createElement(tag);
+        element.className = css;
+        element.textContent = content;
+        return element;
+    }
+
+    function SaveButton(action, label, callback) {
+        const button = SaveText('button', 'save-button', label);
+        button.type = 'button';
+        button.dataset.saveAction = action;
+        button.addEventListener('click', callback, { once: true });
+        return button;
+    }
+
+    async function ShowAccountScore(session) {
+        try {
+            if (!session.authorized || !await ysdk.isAvailableMethod?.('leaderboards.getPlayerEntry'))
+                return;
+            const entry = await ysdk.leaderboards.getPlayerEntry(scoreLeaderboard);
+            if (session !== saveSession || session.suspended || session.ready || entry?.player?.uniqueID !== session.id
+                || !Number.isFinite(entry.score))
+                return;
+            const label = document.querySelector('#save-account-score');
+            label.textContent = saveUiText.accountScore + ' · ' + entry.score.toLocaleString(ysdk.environment.i18n.lang);
+            label.hidden = false;
+        } catch (_) {
+            // A player can have no leaderboard entry. This read is optional.
+        }
+    }
+
+    async function ShowAccountReceipts(session) {
+        try {
+            const api = await InitPayments();
+            if (!api || session !== saveSession || session.suspended || session.ready)
+                return;
+            const purchases = await api.getPurchases();
+            if (!SessionStillCurrent(session) || session.ready || !await VerifySaveOwner(session) || session.ready)
+                return;
+            session.platformReceipts = purchases.filter(purchase => ReceiptForOwner(purchase, session));
+            for (const refresh of session.receiptRows || []) refresh();
+        } catch (_) {
+            // Save selection also works offline. Only confirmed matches are shown.
+        }
+    }
+
+    function ShowPurchaseNames(copy, row) {
+        const data = JSON.parse(copy.json).GlobalData.InappsCountData?._data;
+        if (!Array.isArray(data)) return;
+        const names = data.filter(entry => entry?.PurchasesCount > 0 && productTitles.has(entry.PaymentID))
+            .map(entry => productTitles.get(entry.PaymentID) + (entry.PurchasesCount > 1 ? ' ×' + entry.PurchasesCount : ''));
+        if (!names.length) return;
+        const list = SaveText('small', 'save-items', names.slice(0, 2).join(' · '));
+        if (names.length > 2) {
+            const more = document.createElement('details');
+            more.append(SaveText('summary', '', '+' + (names.length - 2)), SaveText('span', '', names.slice(2).join(' · ')));
+            list.append(more);
+        }
+        row.append(list);
+    }
+
+    function AccountReceiptRow(session, copy, metrics) {
+        const row = SaveText('p', 'save-verified', '');
+        metrics.append(row);
+        const saved = JSON.parse(copy.json).GlobalData;
+        const tokens = YandexSaveStorage.receiptTokens(copy.json);
+        const refresh = () => {
+            const checks = new Map();
+            for (const [token] of session.grants || [])
+                checks.set('t:' + token, tokens.has(token));
+            for (const receipt of session.platformReceipts || []) {
+                const id = receipt.productID;
+                if (permanentProductIds.has(id) || legacyProductIds.has(id)) {
+                    const code = productCodes.get(id) ?? productCodes.get(id + '_repeatable');
+                    const records = saved.InappsCountData?._data;
+                    const found = Array.isArray(records) && records.some(entry => entry?.PaymentID === code && entry.PurchasesCount > 0);
+                    checks.set('p:' + id, Boolean(found || (id === 'no_ads' && saved.AdsEnabled === false)));
+                } else if (receipt.purchaseToken) {
+                    checks.set('t:' + receipt.purchaseToken, tokens.has(receipt.purchaseToken));
+                }
+            }
+            const missing = [...checks.values()].includes(false);
+            row.hidden = !missing;
+            row.textContent = missing ? saveUiText.missing : '';
+            row.classList.toggle('save-missing', missing);
+        };
+        session.receiptRows.push(refresh);
+        refresh();
+    }
+
+    function ShowSaveDialog(message, actions, title = saveUiText.title) {
+        const dialog = document.querySelector('#save-dialog');
+        const buttons = document.querySelector('#save-actions');
+        document.querySelector('#save-title').textContent = title;
+        dialog.dataset.cards = actions.some(action => action[3]) ? 'yes' : 'no';
+        dialog.dataset.confirm = actions.some(([action]) => action === 'confirm') ? 'yes' : 'no';
+        dialog.dataset.secondCard = actions[1]?.[3] ? 'yes' : 'no';
+        document.querySelector('#save-message').textContent = message;
+        buttons.textContent = '';
+        if (saveSession) saveSession.receiptRows = [];
+        for (const [action, label, callback, copy, hint] of actions) {
+            const button = SaveButton(action, label, callback);
+            if (!copy) {
+                if (hint) {
+                    const option = document.createElement('section');
+                    option.className = 'save-option';
+                    option.append(SaveText('p', 'save-mode', hint), button);
+                    buttons.append(option);
+                } else {
+                    buttons.append(button);
+                }
+                continue;
+            }
+            const card = document.createElement('section');
+            card.className = 'save-card';
+            card.dataset.source = copy.source;
+            card.dataset.saveAction = action;
+            card.append(SaveText('h2', 'save-source', copy.title));
+            const values = YandexSaveStorage.summary(copy.json);
+            const metrics = document.createElement('dl');
+            const details = document.createElement('details');
+            details.className = 'save-more';
+            const extra = document.createElement('dl');
+            details.append(SaveText('summary', '', saveUiText.details), extra);
+            for (const field of ['purchases', 'score', 'catches', 'gold', 'pearls']) {
+                const row = document.createElement('div');
+                row.className = 'save-stat save-' + field;
+                const number = values?.[field];
+                row.append(SaveText('dt', '', saveUiText[field]), SaveText('dd', '', number == null ? '—'
+                    : number.toLocaleString(ysdk.environment.i18n.lang)));
+                (field === 'purchases' || field === 'score' ? metrics : extra).append(row);
+                if (field === 'purchases') {
+                    ShowPurchaseNames(copy, row);
+                    AccountReceiptRow(saveSession, copy, row);
+                }
+            }
+            card.append(metrics, details);
+            if (!copy.chooseMode)
+                card.append(SaveText('p', 'save-mode', saveUiText.accountHint));
+            card.append(button);
+            buttons.append(card);
+        }
+        dialog.hidden = false;
+        if (!dialog.dataset.keyboard) {
+            dialog.dataset.keyboard = '1';
+            dialog.addEventListener('keydown', event => {
+                if (event.key !== 'Tab') return;
+                const controls = [...buttons.querySelectorAll('button,summary')];
+                const edge = event.shiftKey ? controls[0] : controls[controls.length - 1];
+                if (document.activeElement === edge || (event.shiftKey && document.activeElement === dialog)) {
+                    event.preventDefault();
+                    (event.shiftKey ? controls[controls.length - 1] : controls[0])?.focus();
+                }
+            });
+        }
+        dialog.focus({ preventScroll: true });
+    }
+
+    function ReportSaveError(cause, error) {
+        if (!reportedSaveCauses.has(cause)) {
+            reportedSaveCauses.add(cause);
+            console.warn('[Save] ' + cause);
+        }
+    }
+
+    function ShowSaveRetry(message = saveUiText.unavailable) {
+        ShowSaveDialog(message, [['retry', saveUiText.retry, () => window.location.reload()]]);
+    }
+
+    // Progress of the previous account is stored by now. The player decides when to open the new one.
+    function ShowAccountChanged() {
+        ShowSaveDialog(saveUiText.changed, [['reload', saveUiText.reload, () => window.location.reload()]], saveUiText.changedTitle);
+    }
+
+    // At most two automatic reloads in five minutes, and only if the counter survives the reload.
+    // A real change of the account may happen more often than that.
+    function ReloadForSave(session, reason) {
+        if (session.reloading) return true;
+        const now = Date.now();
+        const stores = [
+            { read: () => window.sessionStorage.getItem('cfSaveReloads'),
+                write: value => window.sessionStorage.setItem('cfSaveReloads', value) },
+            { read: () => window.history.state?.cfSaveReloads,
+                write: value => window.history.replaceState({ ...window.history.state, cfSaveReloads: value }, '') },
+        ];
+        for (const store of stores) {
+            try {
+                const recent = JSON.parse(store.read() || '[]').filter(([time]) => now - time < 300000);
+                if (recent.filter(entry => entry[1] === reason).length >= (reason === 'profile' ? 8 : 2)) return false;
+                const value = JSON.stringify([...recent, [now, reason]]);
+                store.write(value);
+                if (store.read() !== value) continue;
+                ReportSaveError('reload_' + reason);
+                session.reloading = session.suspended = true;
+                clearTimeout(session.timer);
+                window.location.reload();
+                return true;
+            } catch (_) { /* Try the other store. */ }
+        }
+        return false;
+    }
+
+    function GetSaveStorage() {
+        try {
+            return window.localStorage;
+        } catch (error) {
+            ReportSaveError('browser_storage_access', error);
+            return null;
+        }
+    }
+
+    function NewBackupId() {
+        return window.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random().toString(36).slice(2);
+    }
+
+    function SaveFingerprint(json) {
+        return json == null ? 'new' : json.length + ':' + YandexSaveStorage.revision(json) + ':' + json.slice(-64);
+    }
+
+    function SamePlay(left, right) {
+        const a = YandexSaveStorage.parseSave(left);
+        const b = YandexSaveStorage.parseSave(right);
+        return Boolean(a && b && (YandexSaveStorage.hasSameProgress(left, right) || YandexSaveStorage.samePlaythrough(a, b)));
+    }
+
+    function IsRejected(session, json) {
+        return Boolean(session.rejectedSaves?.has(SaveFingerprint(json)));
+    }
+
+    // One copy of a replaced save stays in the browser. The same progress is never stored twice.
+    function ParkSave(session, json, rejected = false) {
+        if (!json) return true;
+        const storage = GetSaveStorage();
+        if (YandexSaveStorage.readArchives(storage, session.key)
+            .some(copy => !copy.draft && Boolean(copy.rejected) === rejected && YandexSaveStorage.sameArchive(copy.json, json)))
+            return true;
+        const own = YandexSaveStorage.parseSave(json)?.saveOwner === session.key;
+        const key = session.key + ':backup:' + NewBackupId();
+        return YandexSaveStorage.writeArchive(storage, key, json, own || rejected ? session.key : undefined, rejected);
+    }
+
+    // A single slot for the version of this tab that gave way to a newer one.
+    function SetAside(session, json) {
+        if (json) YandexSaveStorage.writeArchive(GetSaveStorage(), session.key + ':backup:stale', json, session.key);
+    }
+
+    async function ReadPlayerSaveData(target) {
+        const data = await target.getData();
+        const write = playerSaveWrites.get(target);
+        // The SDK caches the exact payload before the request reaches the server.
+        if (!write || write.fields !== data) return data;
+        return write.confirmed ? { ...write.previous, ...data } : write.previous;
+    }
+
+    async function ReadSaveCloud(session, target = session.player) {
+        try {
+            const data = await SaveRequest(() => ReadPlayerSaveData(target), 'Cloud save read', cloudReadTimeout);
+            if (!SessionStillCurrent(session)) return { status: 'failed', unavailable: true, failure: 'session_changed' };
+            if (data === null || typeof data !== 'object')
+                return { status: 'failed', unavailable: true, failure: 'cloud_read', error: 'The SDK returned no player data' };
+            const cloud = YandexSaveStorage.cloudRecord(data);
+            const remaining = { ...data };
+            for (const key of ['saves', 'cfSave312', session.accountCloudKey]) if (key) delete remaining[key];
+            for (const key of Object.keys(remaining)) if (remaining[key] == null) delete remaining[key];
+            const branches = session.authorized
+                ? await YandexSaveStorage.readBranches(remaining, session.key, session.branchCache) : [];
+            session.branchCache = branches;
+            cloud.copies = { data, primary: data.saves, checkpoint: data.cfSave312,
+                scoped: session.accountCloudKey ? data[session.accountCloudKey] : null, branches, remaining };
+            cloud.grants = ReadAccountGrants(data, session.key);
+            if (cloud.status === 'failed') ReportSaveError('cloud_record_invalid', 'The stored cloud save cannot be parsed');
+            return cloud;
+        } catch (error) {
+            console.warn('Could not read cloud progress:', error);
+            return { status: 'failed', unavailable: true, failure: 'cloud_read', error };
+        }
+    }
+
+    function SaveCopies(session) {
+        const copies = [];
+        return {
+            list: copies,
+            add(json, source, extra) {
+                json = YandexSaveStorage.normalize(json);
+                if (json && !IsRejected(session, json) && !copies.some(copy => copy.json === json))
+                    copies.push({ json, source, save: YandexSaveStorage.parseSave(json), ...extra });
+            },
+        };
+    }
+
+    // "own" copies belong to the profile. "doubtful" ones sit in its cloud without proof of that.
+    function CloudCopies(session, cloud, own) {
+        const doubtful = SaveCopies(session);
+        const spare = SaveCopies(session);
+        const raw = cloud?.copies;
+        if (!raw) return { doubtful: doubtful.list, spare: spare.list };
+        const record = value => YandexSaveStorage.cloudRecord({ saves: value }).json;
+        const tag = json => YandexSaveStorage.parseSave(json)?.saveOwner;
+        const primary = record(raw.primary);
+        const unsigned = [];
+        // The platform moves guest progress into the account at sign-in, so a guest tag is expected there.
+        const add = (json, source, spareTag) => {
+            const owner = tag(json);
+            if (!session.authorized || owner === session.key || owner?.startsWith(legacySaveKey + ':guest:')) own.add(json, source);
+            else if (!owner) unsigned.push([json, source]);
+            else (spareTag ? spare : doubtful).add(json, source);
+        };
+        if (primary) add(primary, 'cloud');
+        if (raw.checkpoint?.owner === session.key) add(YandexSaveStorage.normalize(raw.checkpoint.json), 'checkpoint', true);
+        const scoped = record(raw.scoped);
+        if (tag(scoped) === session.key) own.add(scoped, 'checkpoint');
+        for (const branch of YandexSaveStorage.activeBranches(raw.branches)) {
+            if (branch.key.startsWith('cfBranch1_archive_') && !branch.rejected) spare.add(branch.json, 'archive');
+            else own.add(branch.json, 'checkpoint');
+        }
+        for (const [json, source] of unsigned) {
+            const related = !own.list.length || own.list.some(copy =>
+                YandexSaveStorage.samePlaythrough(YandexSaveStorage.parseSave(json), copy.save));
+            (related ? own : doubtful).add(json, source);
+        }
+        return { doubtful: doubtful.list, spare: spare.list };
+    }
+
+    function Newest(copies) {
+        return copies.reduce((best, copy) => !best || copy.save.idSave > best.save.idSave ? copy : best, null);
+    }
+
+    // One rule for every entry: of the copies that belong to the profile, the highest idSave is the save.
+    function CollectSaves(session, cloud) {
+        const storage = GetSaveStorage();
+        const key = session.key;
+        const own = SaveCopies(session);
+        const local = SaveCopies(session);
+        const spare = SaveCopies(session);
+        const tagged = json => YandexSaveStorage.parseSave(json)?.saveOwner === key;
+        for (const mirrorKey of [key, key + ':account-cloud']) {
+            const mirror = YandexSaveStorage.readOwned(storage, mirrorKey);
+            if (mirror.status === 'failed' && mirror.json) ReportSaveError('browser_draft_invalid', 'A browser save is damaged');
+            for (const json of [mirror.status === 'valid' ? mirror.json : mirror.recoverable, mirror.pending, mirror.base])
+                if (tagged(json) || json && json === mirror.base && !YandexSaveStorage.parseSave(json)?.saveOwner) local.add(json, 'owned');
+            if (tagged(mirror.origin)) spare.add(mirror.origin, 'archive');
+        }
+        for (const copy of YandexSaveStorage.readArchives(storage, key)) {
+            if (copy.owner && copy.owner !== key) continue;
+            const mine = tagged(copy.json) || copy.owner === key;
+            if (!mine && (session.authorized || YandexSaveStorage.parseSave(copy.json)?.saveOwner)) continue;
+            if (copy.draft || copy.rejected) {
+                local.add(copy.json, 'owned');
+                if (tagged(copy.pending)) local.add(copy.pending, 'owned');
+            } else spare.add(copy.json, 'archive');
+        }
+        for (const suffix of [':recovery', ':device:recovery']) {
+            const json = YandexSaveStorage.read(storage, key + suffix).json;
+            if (tagged(json) || !session.authorized && YandexSaveStorage.isSave(json)
+                && !YandexSaveStorage.parseSave(json).saveOwner) local.add(json, 'recovery');
+        }
+        for (const suffix of [':cloud-before-migration', ':matched-legacy']) {
+            const json = YandexSaveStorage.read(storage, key + suffix).json;
+            if (tagged(json)) spare.add(json, 'archive');
+        }
+
+        // Cloud first: an equal number keeps the copy other devices already see.
+        const fromCloud = SaveCopies(session);
+        for (const copy of local.list) fromCloud.list.push(copy);
+        const cloudSets = CloudCopies(session, cloud, fromCloud);
+        for (const copy of fromCloud.list) if (copy.source !== 'owned' && copy.source !== 'recovery') own.list.push(copy);
+        for (const copy of local.list) if (!own.list.some(other => other.json === copy.json)) own.list.push(copy);
+        for (const copy of cloudSets.spare) spare.list.push(copy);
+        const doubtful = cloudSets.doubtful;
+
+        AdoptBrowserSaves(session, cloud, storage, own, doubtful);
+        const best = Newest(own.list) ?? Newest(spare.list) ?? Newest(doubtful);
+        return { own: own.list, spare: spare.list, doubtful, best };
+    }
+
+    // Progress made without an account in this browser: earlier guests, offline play and the 1.0–3.11 slot.
+    function AdoptBrowserSaves(session, cloud, storage, own, doubtful) {
+        const known = session.authorized ? cloud?.status === 'empty' || cloud?.status === 'failed' && !cloud.unavailable : true;
+        const isEmpty = known && !own.list.length && !doubtful.length;
+        const others = YandexSaveStorage.otherAccounts(storage, session.key);
+        const guests = new Set(YandexSaveStorage.keysOf(storage).filter(key => /^savesData:guest:[^:]+$/.test(key)));
+        const lastGuest = YandexSaveStorage.read(storage, 'cfLastGuest').json;
+        if (lastGuest) guests.add(lastGuest);
+        const sources = [];
+        if (session.authorized) {
+            for (const key of guests) {
+                const mirror = YandexSaveStorage.readOwned(storage, key);
+                for (const json of [mirror.json, mirror.pending, YandexSaveStorage.readArchive(storage, key + ':backup:latest').json])
+                    sources.push({ key, json, owner: key });
+            }
+        }
+        sources.push({ key: deviceSaveKey, json: YandexSaveStorage.read(storage, deviceSaveKey + ':recovery').json, owner: '' });
+        sources.push({ key: legacySaveKey, json: YandexSaveStorage.read(storage, legacySaveKey).json, owner: '' });
+
+        const adopted = [];
+        for (const { key, json, owner } of sources) {
+            const save = YandexSaveStorage.parseSave(json);
+            if (!save || key === session.key || (save.saveOwner && save.saveOwner !== owner)) continue;
+            const claim = YandexSaveStorage.read(storage, key + ':claimed').json;
+            if (claim && claim !== session.key || others(json)) continue;
+            const continues = own.list.some(copy => YandexSaveStorage.samePlaythrough(copy.save, save));
+            if (isEmpty || continues) adopted.push([json, claim ? null : key]);
+        }
+        for (const [json, claim] of adopted) own.add(json, 'legacy', { claim });
+    }
+
+    async function LoadCloud() {
+        const session = saveSession;
+        if (!session || session.loading || session.ready || session.suspended) return;
+        session.loading = true;
+        let cloud = { status: 'failed', unavailable: true, failure: 'cloud_read' };
+        let target;
+        try {
+            for (let attempt = 0; attempt < 2; attempt++) {
+                if (attempt) await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+                if (session !== saveSession || session.suspended) return;
+                target = await VerifySaveOwner(session);
+                if (session !== saveSession || session.suspended) return;
+                if (target) session.player = player = target;
+                cloud = await ReadSaveCloud(session);
+                if (session !== saveSession || session.suspended) return;
+                if (target && !cloud.unavailable) break;
+                // With a copy in this browser the player can start at once. The cloud is merged by the first sync.
+                if (CollectSaves(session, null).own.length) break;
+            }
+        } catch (error) {
+            ReportSaveError('load_sources', error);
+        }
+        if (session !== saveSession || session.suspended || session.ready || session.pendingLoad) return;
+        session.cloudAtLoad = cloud;
+        if (cloud.unavailable) ReportSaveError(cloud.failure ?? 'cloud_read', cloud.error ?? 'No readable cloud save');
+        else session.lastRemote = cloud;
+        session.ownerConfirmed = Boolean(target);
+        session.grants = cloud.grants;
+        session.requireReceiptOwner = cloud.copies?.remaining.cfSaveBinding312 === session.key;
+        OpenSelectedSave(session);
+    }
+
+    function OpenSelectedSave(session) {
+        let found;
+        try {
+            found = CollectSaves(session, session.cloudAtLoad);
+        } catch (error) {
+            // Reading extra copies is optional. The cloud primary or a new game must still open.
+            ReportSaveError('collect_saves', error);
+            const json = session.cloudAtLoad?.json;
+            const best = json && !IsRejected(session, json) ? { json, source: 'cloud', save: YandexSaveStorage.parseSave(json) } : null;
+            found = { own: best ? [best] : [], spare: [], doubtful: [], best };
+        }
+        session.found = found;
+        session.hasAlternatives = found.best !== null && AlternativeSaves(found).length > 0;
+        if (found.best === null && IsRejected(session, null)) {
+            ShowSaveRetry();
+            return;
+        }
+        if (TakeSaveReview(session) && session.hasAlternatives) {
+            ShowSaveReview(session, found);
+            return;
+        }
+        ApplySaveChoice(session, found.best);
+    }
+
+    function AlternativeSaves(found) {
+        const result = [];
+        for (const copy of [...found.own, ...found.spare, ...found.doubtful].sort((a, b) => b.save.idSave - a.save.idSave)) {
+            if (![found.best, ...result].some(other => YandexSaveStorage.hasSameProgress(other.json, copy.json))) result.push(copy);
+        }
+        return result.slice(0, 6);
+    }
+
+    function TakeSaveReview(session) {
+        let requested = false;
+        const storage = GetSaveStorage();
+        const key = session.key + ':choice';
+        try {
+            requested = JSON.parse(YandexSaveStorage.read(storage, key).json ?? 'null')?.requested === true;
+            if (requested) YandexSaveStorage.write(storage, key, '{}');
+        } catch (_) { /* An old preference never blocks the entry. */ }
+        try {
+            if (window.history.state?.cfSaveReview === session.key) {
+                const state = { ...window.history.state };
+                delete state.cfSaveReview;
+                window.history.replaceState(state, '');
+                requested = true;
+            }
+        } catch (_) { /* The durable preference is sufficient when available. */ }
+        return requested;
+    }
+
+    function ShowSaveReview(session, found) {
+        myGameInstance.SendMessage('PaymentsReceiver', 'PrepareWebSaveCatalog');
+        const back = () => ShowSaveDialog(saveUiText.conflict, actions);
+        const title = found.best.source === 'cloud' ? saveUiText.cloudSource : saveUiText.localAccount;
+        const actions = [['cloud', saveUiText.cloud, () => ApplySaveChoice(session, found.best),
+            { source: found.best.source, title, json: found.best.json }]];
+        for (const [index, copy] of AlternativeSaves(found).entries()) {
+            const name = saveUiText.archived + ' ' + (index + 1);
+            actions.push(['restore-' + index, saveUiText.select, () => ShowSaveDialog('', [
+                ['confirm', saveUiText.restore, () => {
+                    ParkSave(session, found.best.json);
+                    // The chosen copy becomes the newest one, so no device brings the replaced save back.
+                    ApplySaveChoice(session, { ...copy,
+                        json: YandexSaveStorage.withFields(copy.json, { idSave: found.best.save.idSave + 1 }) });
+                }, null, saveUiText.restoreHint],
+                ['back', saveUiText.back, back]
+            ], name), { source: 'archive', title: name, json: copy.json, chooseMode: true }]);
+        }
+        back();
+        ShowAccountReceipts(session);
+        ShowAccountScore(session);
+    }
+
+    function SetSaveReviewSettings(open) {
+        const link = document.querySelector('#save-review');
+        const session = saveSession;
+        link.hidden = !(open && session?.ready && !session.suspended && !session.conflict && session.hasAlternatives);
+        if (!link.hidden) {
+            link.textContent = saveUiText.review;
+            link.onclick = () => RequestSaveReview(session);
+        }
+    }
+
+    function RequestSaveReview(session) {
+        if (session !== saveSession || !session.ready || session.suspended || session.conflict) return;
+        myGameInstance.SendMessage('YandexGame', 'SnapshotWebSave');
+        if (!session.latest || session.persisted || session.latest === session.base) {
+            if (YandexSaveStorage.write(GetSaveStorage(), session.key + ':choice', JSON.stringify({ requested: true })))
+                return window.location.reload();
+            try {
+                window.history.replaceState({ ...window.history.state, cfSaveReview: session.key }, '');
+                return window.location.reload();
+            } catch (_) { /* The current game stays open. */ }
+        }
+        ShowSaveDialog(saveUiText.unsaved, [
+            ['retry', saveUiText.retry, () => RequestSaveReview(session)],
+            ['back', saveUiText.back, () => { document.querySelector('#save-dialog').hidden = true; }]
+        ]);
+    }
+
+    function ApplySaveChoice(session, choice) {
+        if (session !== saveSession || session.suspended || session.pendingLoad || session.ready) return;
+        session.pendingLoad = { choice };
+        WatchUnitySaveStart(session);
+        try {
+            myGameInstance.SendMessage('YandexGame', 'SetWebSaveOwner', session.unowned ? '' : session.key);
+            myGameInstance.SendMessage('YandexGame', 'ApplyWebSave', choice?.json ?? 'null');
+        } catch (error) {
+            if (session.pendingLoad) ConfirmSaveLoaded(false, 'unity_save_bridge', error);
+            else ReportSaveError('unity_save_start', error);
+        }
+    }
+
+    function WatchUnitySaveStart(session) {
+        const pending = session.pendingLoad;
+        clearTimeout(pending.timer);
+        if (document.visibilityState === 'hidden') return;
+        pending.timer = setTimeout(() => {
+            if (session === saveSession && pending === session.pendingLoad)
+                ConfirmSaveLoaded(false, 'unity_save_start', 'Unity did not finish starting the selected save');
+        }, unitySaveStartTimeout);
+    }
+
+    function ConfirmSaveLoaded(valid, cause, error) {
+        const session = saveSession;
+        const pending = session?.pendingLoad;
+        if (!pending) return;
+        clearTimeout(pending.timer);
+        session.pendingLoad = null;
+        const choice = pending.choice;
+        if (session.suspended) {
+            myGameInstance?.SendMessage('YandexGame', 'PauseWebSaveGame');
+            if (!accountSelectionOpen && !session.reloading && !ReloadForSave(session, 'profile')) ShowAccountChanged();
+            return;
+        }
+
+        if (!valid) {
+            if (!session.rejectedSaves) session.rejectedSaves = new Set();
+            session.rejectedSaves.add(SaveFingerprint(choice?.json ?? null));
+            // A save this build cannot open stays available for a later build.
+            if (choice?.json) {
+                session.rejectedJson = [...(session.rejectedJson ?? []), choice.json];
+                if (!ParkSave(session, choice.json, true)) ReportSaveError('archive_rejected_save', 'Could not archive a rejected save');
+            }
+            if (cause === 'unity_save_start') {
+                RestartUnityAfterRejectedSave(session, error);
+                return;
+            }
+            ReportSaveError(cause ?? 'unity_save_deserialization', error ?? 'Unity rejected the selected save');
+            Promise.resolve().then(() => {
+                if (session === saveSession && !session.ready && !session.pendingLoad) OpenSelectedSave(session);
+            });
+            return;
+        }
+
+        const cloud = session.cloudAtLoad ?? { status: 'failed', unavailable: true };
+        session.base = cloud.status === 'valid' ? cloud.json : null;
+        session.latest = choice?.json ?? null;
+        // Unity stamps its next snapshot. The first upload and the browser copy must already carry the owner.
+        if (session.latest && !session.unowned && YandexSaveStorage.parseSave(session.latest).saveOwner !== session.key)
+            session.latest = YandexSaveStorage.withFields(session.latest, { saveOwner: session.key });
+        session.verified = Boolean(session.ownerConfirmed && !cloud.unavailable && session.player);
+        session.ready = true;
+        document.querySelector('#save-dialog').hidden = true;
+        document.querySelector('#save-actions').textContent = '';
+
+        for (const copy of session.found?.doubtful ?? []) if (copy !== choice) ParkSave(session, copy.json);
+        if (choice?.json && session.base && (!SamePlay(session.base, choice.json)
+            || !YandexSaveStorage.retainsPurchases(choice.json, session.base))) ParkSave(session, session.base);
+        if (choice?.claim && !session.unowned) YandexSaveStorage.write(GetSaveStorage(), choice.claim + ':claimed', session.key);
+        if (session.latest) KeepDraft(session);
+        UpdateSaveStatus(session);
+        ResumeLoadedShop(session);
+        if (HasCloudWork(session)) ScheduleCloudSave(session, 0);
+        else if (session.player && !session.verified) ScheduleCloudSave(session, 5000);
+    }
+
+    function ResumeLoadedShop(session) {
+        if (!shopProductsConfigured || !CanUsePlayerServices(session)) return;
+        RestoreAccountGrants(session);
+        RequestPermanentOffers();
+    }
+
+    function SaveCloud(json, flush, requestCloud = false) {
+        const session = saveSession;
+        if (!session?.ready || session.conflict || session.reloading) return;
+        try {
+            json = YandexSaveStorage.normalize(json);
+            const save = YandexSaveStorage.parseSave(json);
+            if (!save) {
+                ReportSaveError('invalid_game_snapshot', 'Unity supplied an invalid progress snapshot');
+                return;
+            }
+            // Unity stamps each snapshot in ApplyWebSave, including newly created and migrated games.
+            if (!session.unowned && save.saveOwner && save.saveOwner !== session.key) {
+                ReportSaveError('snapshot_owner', 'Unity supplied a snapshot of another profile');
+                if (!session.suspended) LeaveChangedProfile(session);
+                return;
+            }
+            const fields = {};
+            if (!session.unowned && !save.saveOwner) fields.saveOwner = session.key;
+            if (session.revisionShift) fields.idSave = save.idSave + session.revisionShift;
+            // After a merge the number only grows, whatever counter the loaded game started from.
+            const number = fields.idSave ?? save.idSave;
+            const floor = YandexSaveStorage.revision(session.latest);
+            if (number <= floor && json !== session.latest) {
+                session.revisionShift = (session.revisionShift ?? 0) + floor + 1 - number;
+                fields.idSave = floor + 1;
+            }
+            session.latest = Object.keys(fields).length ? YandexSaveStorage.withFields(json, fields) : json;
+        } catch (error) {
+            ReportSaveError('snapshot_processing', error);
+            return;
+        }
+
+        KeepDraft(session);
+        if (session.reloading) return;
+        UpdateSaveStatus(session);
+        if (!session.player || session.suspended || session.conflict) return;
+
+        session.flushRequested = session.flushRequested || Boolean(flush);
+        session.cloudRequested = session.cloudRequested || Boolean(requestCloud);
+        const elapsed = Date.now() - (session.lastCloudAttempt ?? 0);
+        const delay = Math.max(0, Math.min(cloudSaveInterval, cloudSaveInterval - elapsed));
+        ScheduleCloudSave(session, flush || requestCloud || !session.persisted ? 0 : delay);
+    }
+
+    // The browser copy is written before any network request. A failure never stops the cloud write.
+    function KeepDraft(session) {
+        try {
+            session.persisted = PersistSaveDraft(session);
+        } catch (error) {
+            session.persisted = false;
+            ReportSaveError('browser_save_write', error);
+        }
+        if (!session.persisted && !session.reloading) {
+            ReportSaveError('browser_save_write', 'Could not persist the current browser save');
+            ScheduleBrowserSaveRetry(session);
+        }
+        return session.persisted;
+    }
+
+    function PersistSaveDraft(session) {
+        if (!session.latest) return true;
+        const storage = GetSaveStorage();
+        if (session.unowned) return PersistDeviceDraft(session, storage);
+
+        const current = YandexSaveStorage.readOwned(storage, session.key);
+        const stored = YandexSaveStorage.parseSave(current.json) ?? YandexSaveStorage.parseSave(current.recoverable);
+        if (stored && (!stored.saveOwner || stored.saveOwner === session.key)) {
+            const json = YandexSaveStorage.parseSave(current.json) ? current.json : current.recoverable;
+            const revision = YandexSaveStorage.revision(session.latest);
+            const unseen = json !== session.latest && json !== session.lastStored && json !== session.base
+                && !IsRejected(session, json);
+            if (unseen && stored.idSave > revision && stored.saveOwner === session.key && !session.conflict) {
+                // Another tab of this profile went further. Keep this tab's version aside and continue from the newest.
+                SetAside(session, session.latest);
+                if (FollowNewerSave(session, 'newer_browser_save', json)) return true;
+            } else if (json !== session.lastStored && !SamePlay(json, session.latest)) {
+                ParkSave(session, json);
+            }
+        }
+
+        const draft = { json: session.latest, base: session.base ?? null };
+        if (session.unconfirmed) draft.pending = session.unconfirmed;
+        const value = JSON.stringify(draft);
+        if (!YandexSaveStorage.write(storage, session.key, value)) {
+            // Full storage: covered copies of this same playthrough give way to the current progress.
+            YandexSaveStorage.discardSuperseded(storage, session.key, session.latest, true);
+            if (!YandexSaveStorage.write(storage, session.key, value)) {
+                YandexSaveStorage.discardArchives(storage, session.key);
+                if (!YandexSaveStorage.write(storage, session.key, value)) return false;
+            }
+        }
+        session.lastStored = session.latest;
+        if (!session.authorized && session.key !== session.lastGuestKey) {
+            session.lastGuestKey = session.key;
+            YandexSaveStorage.write(storage, 'cfLastGuest', session.key);
+        }
+        return true;
+    }
+
+    // Play without a known profile. The next sign-in on this device can continue it.
+    function PersistDeviceDraft(session, storage) {
+        const shared = session.key + ':recovery';
+        const current = YandexSaveStorage.read(storage, shared).json;
+        const stored = YandexSaveStorage.parseSave(current);
+        if (stored && current !== session.lastStored && !IsRejected(session, current) && !SamePlay(current, session.latest))
+            ParkSave(session, current);
+        if (!YandexSaveStorage.write(storage, shared, session.latest)) return false;
+        session.lastStored = session.latest;
+        return true;
+    }
+
+    function RaiseRevision(session, floor) {
+        const revision = YandexSaveStorage.revision(session.latest);
+        if (revision < 0 || revision > floor) return;
+        session.revisionShift = (session.revisionShift ?? 0) + floor + 1 - revision;
+        session.latest = YandexSaveStorage.withFields(session.latest, { idSave: floor + 1 });
+    }
+
+    // True while the newer save takes over: at once by a reload, or on return to a hidden page.
+    // If reloading did not help, this session continues as the newest and the other copy is kept.
+    function FollowNewerSave(session, reason, json) {
+        if (document.visibilityState === 'hidden') {
+            session.newerSave = true;
+            return true;
+        }
+        if (ReloadForSave(session, reason)) return true;
+        session.newerSave = false;
+        ParkSave(session, json);
+        RaiseRevision(session, YandexSaveStorage.revision(json));
+        return false;
+    }
+
+    function ScheduleBrowserSaveRetry(session) {
+        if (session.browserRetry || session.reloading) return;
+        session.browserRetry = setTimeout(() => {
+            session.browserRetry = null;
+            if (session !== saveSession || session.persisted) return;
+            KeepDraft(session);
+            UpdateSaveStatus(session);
+        }, cloudSaveInterval);
+    }
+
+    function UpdateSaveStatus(session) {
+        if (session !== saveSession) return;
+        const changed = Boolean(session.latest) && session.latest !== session.base;
+        let message = '';
+        if (changed && !session.persisted)
+            message = saveUiText.persistenceWarning;
+        else if (!session.player)
+            message = saveUiText.localHint;
+        else if (changed && !session.verified)
+            message = saveUiText.localAccount;
+        if (saveStatus.textContent !== message) saveStatus.textContent = message;
+        saveStatus.hidden = !message;
+    }
+
+    function ScheduleCloudSave(session, delay) {
+        if (session !== saveSession || session.suspended || session.conflict || !session.player) return;
+        delay = Math.max(delay, (session.nextOwnerCheck || 0) - Date.now());
+        if (session.timer !== null) {
+            if (delay > 0 && session.timerDue <= Date.now() + delay) return;
+            clearTimeout(session.timer);
+        }
+        session.timerDue = Date.now() + delay;
+        session.timer = setTimeout(() => {
+            session.timer = null;
+            WriteCloudSave(session);
+        }, delay);
+    }
+
+    function HasCloudWork(session) {
+        return Boolean(session.latest && session.player && (session.latest !== session.base || session.flushRequested
+            || session.unconfirmed));
+    }
+
+    function WriteCloudSave(session) {
+        if (session !== saveSession || !session.ready || session.suspended || session.conflict || session.cloudWrite
+            || !session.player || session.newerSave) return;
+
+        session.lastCloudAttempt = Date.now();
+        session.cloudRequested = false;
+        session.cloudWrite = SyncCloudSave(session).catch(error => {
+            session.verified = false;
+            ReportSaveError('cloud_sync', error);
+            console.warn('Could not synchronize cloud progress:', error);
+        }).finally(() => {
+            session.cloudWrite = null;
+            UpdateSaveStatus(session);
+            session.failures = session.verified ? 0 : (session.failures ?? 0) + 1;
+            if (!session.verified) HidePermanentShop();
+            // There is no final state. An unfinished write is retried as long as the page lives.
+            if (HasCloudWork(session) || !session.verified) {
+                const retry = session.verified ? (session.flushRequested || session.cloudRequested ? 0 : cloudSaveInterval)
+                    : session.failures === 1 ? 5000 : session.failures === 2 ? 10000 : cloudSaveInterval;
+                ScheduleCloudSave(session, retry);
+            }
+        });
+        return session.cloudWrite;
+    }
+
+    async function SyncCloudSave(session) {
+        if (!SessionStillCurrent(session)) return;
+        const target = await VerifySaveOwner(session, 'write');
+        if (!SessionStillCurrent(session)) return;
+        if (!target) {
+            session.verified = false;
+            return;
+        }
+        const previousPlayer = session.player;
+        session.player = player = target;
+        for (const receipt of shopReceipts.values()) if (receipt.player === previousPlayer) receipt.player = target;
+
+        let remote = await ReadSaveCloud(session, target);
+        if (!SessionStillCurrent(session)) return;
+        if (remote.unavailable) {
+            session.readFailures = (session.readFailures ?? 0) + 1;
+            ReportSaveError(remote.failure ?? 'cloud_read', remote.error ?? 'Cloud progress could not be read');
+            // Reading may fail while writing works. Writing blind needs a cloud already seen by this session.
+            if (!session.lastRemote || session.readFailures < 3) {
+                session.verified = false;
+                return;
+            }
+            remote = session.lastRemote;
+        } else {
+            session.readFailures = 0;
+            session.lastRemote = remote;
+        }
+
+        const own = SaveCopies(session);
+        own.add(session.latest, 'owned');
+        const { doubtful } = CloudCopies(session, remote, own);
+        const newer = Newest(own.list.filter(copy => copy.json !== session.base && copy.json !== session.unconfirmed
+            && !session.submitted?.has(copy.json)));
+        if (newer && newer.json !== session.latest && newer.save.idSave > YandexSaveStorage.revision(session.latest)
+            && !YandexSaveStorage.hasSameProgress(newer.json, session.latest)) {
+            // Another device went further. The highest number is the save, so continue from it.
+            SetAside(session, session.latest);
+            if (FollowNewerSave(session, 'newer_cloud_save', newer.json)) return;
+        }
+        // The stored number is the largest one known for this save.
+        for (const copy of own.list) {
+            if (copy.json === session.latest) continue;
+            RaiseRevision(session, copy.save.idSave - (YandexSaveStorage.hasSameProgress(copy.json, session.latest) ? 1 : 0));
+        }
+
+        const wasVerified = CanUsePlayerServices(session);
+        session.verified = true;
+        session.grants = remote.grants;
+        if (CanUsePlayerServices(session)) RestoreAccountGrants(session);
+
+        if (session.latest && (HasCloudWork(session) || remote.status !== 'valid' || remote.json !== session.latest)) {
+            if (!await UploadSave(session, target, remote, doubtful)) return;
+        }
+        if (!wasVerified && CanUsePlayerServices(session) && shopProductsConfigured) RequestPermanentOffers();
+    }
+
+    async function UploadSave(session, target, remote, doubtful) {
+        const json = session.latest;
+        const flushRequested = session.flushRequested;
+        session.flushRequested = false;
+        session.unconfirmed = json;
+        KeepDraft(session);
+        if (session.reloading || session.newerSave) return false;
+
+        // A different playthrough that this write replaces keeps one copy in the browser or beside the save.
+        const replaced = [...doubtful.map(copy => copy.json), ...(remote.json ? [remote.json] : [])].filter(copy =>
+            copy !== json && (IsRejected(session, copy) || copy !== session.base && !SamePlay(copy, json)
+                || !YandexSaveStorage.retainsPurchases(json, copy)));
+        const damaged = remote.status === 'failed' && remote.copies?.primary != null ? JSON.stringify(remote.copies.primary) : null;
+        if (damaged) ParkSave(session, damaged);
+        for (const copy of replaced) ParkSave(session, copy, IsRejected(session, copy));
+        const fields = await CloudFields(session, remote, json,
+            replaced.filter(copy => IsRejected(session, copy) || !IsParked(session, copy)), damaged);
+        if (!SessionStillCurrent(session)) return false;
+        const grantKeys = Object.keys(fields).filter(key => key.startsWith('cfGrant1_') && remote.copies?.remaining[key] == null);
+        const upload = { fields, previous: remote.copies?.data ?? {}, confirmed: false };
+        session.submitted = new Set([...(session.submitted ?? []), json].slice(-20));
+        try {
+            await SaveRequest(() => {
+                playerSaveWrites.set(target, upload);
+                return Promise.resolve(target.setData(fields, true)).then(() => { upload.confirmed = true; });
+            }, 'Cloud save write', cloudWriteTimeout);
+        } catch (error) {
+            session.flushRequested = session.flushRequested || flushRequested;
+            session.verified = false;
+            console.warn('Could not save cloud progress:', error);
+            ReportSaveError('cloud_write', error);
+            return false;
+        }
+        if (session !== saveSession) return false;
+        session.unconfirmed = null;
+        session.base = json;
+        if (session.reloading || session.suspended) return false;
+        KeepDraft(session);
+        YandexSaveStorage.discardSuperseded(GetSaveStorage(), session.key, json, false);
+        if (session.latest === session.base) document.querySelector('#save-dialog').hidden = true;
+        UpdateSaveStatus(session);
+
+        if (grantKeys.length) {
+            try {
+                const confirmed = ReadAccountGrants(
+                    await SaveRequest(() => target.getData(grantKeys), 'Cloud purchase confirmation read', cloudReadTimeout), session.key);
+                if (!SessionStillCurrent(session)) return false;
+                for (const key of grantKeys) {
+                    const grant = fields[key];
+                    if (confirmed.get(grant.token) !== grant.product) throw new Error('Purchase record not confirmed');
+                    session.grants.set(grant.token, grant.product);
+                }
+            } catch (error) {
+                // The progress is stored. Only the purchase record waits for another attempt.
+                session.flushRequested = true;
+                session.verified = false;
+                ReportSaveError('purchase_record', error);
+                return false;
+            }
+        }
+        if (CanUsePlayerServices(session)) ConsumeSavedShopReceipts(session);
+        return true;
+    }
+
+    function IsParked(session, json) {
+        return YandexSaveStorage.readArchives(GetSaveStorage(), session.key)
+            .some(copy => !copy.draft && YandexSaveStorage.sameArchive(copy.json, json));
+    }
+
+    // Every write repeats the whole record. It stays correct whether setData merges fields or replaces them.
+    async function CloudFields(session, remote, json, replaced, damaged) {
+        const copies = remote.copies ?? { remaining: {}, branches: [] };
+        const fields = { ...copies.remaining };
+        const archives = [];
+        for (const key of Object.keys(fields)) {
+            if (key.startsWith('cfBranch1_archive_')) archives.push(key);
+            // Copies of the same save under other numbers are merged into the one written below.
+            else if (key.startsWith('cfBranch1_') || key.startsWith('cfWriterTicket1_') || key.startsWith('cfAccountSave312_'))
+                fields[key] = null;
+        }
+        for (const branch of copies.branches) {
+            // A once rejected save that this build opened and continued is covered by the active one.
+            if (branch.rejected && !IsRejected(session, branch.json) && SamePlay(branch.json, json)
+                && YandexSaveStorage.revision(branch.json) <= YandexSaveStorage.revision(json)) fields[branch.key] = null;
+        }
+        // A failed and repeated write must not add the same archive again.
+        const stored = new Set(copies.branches.map(branch => branch.json));
+        for (const copy of session.authorized ? replaced : []) {
+            const own = YandexSaveStorage.withFields(copy, { saveOwner: session.key });
+            if (stored.has(copy) || stored.has(own)) continue;
+            const rejected = IsRejected(session, copy);
+            const key = 'cfBranch1_archive_' + NewBackupId();
+            fields[key] = { owner: session.key, heads: { [key]: key }, ...(rejected ? { rejected } : {}),
+                ...await YandexSaveStorage.packBranch(own) };
+            archives.push(key);
+        }
+        for (const key of archives.slice(0, -3)) fields[key] = null;
+        if (damaged && !fields.cfDamagedSave1) fields.cfDamagedSave1 = damaged;
+        if (session.accountCloudKey && copies.scoped != null) fields[session.accountCloudKey] = null;
+        if (copies.checkpoint != null) fields.cfSave312 = null;
+        Object.assign(fields, PurchaseFields(session, json));
+        fields.saves = [json];
+        const bytes = () => new TextEncoder().encode(JSON.stringify(fields)).length;
+        // The active save always wins the space against reserve copies.
+        for (const key of ['cfDamagedSave1', ...archives]) {
+            if (bytes() < cloudByteLimit) break;
+            if (fields[key] != null) fields[key] = null;
+        }
+        return fields;
+    }
+
+    function LeaveChangedProfile(session) {
+        if (session.conflict || session.reloading) return;
+        ReportSaveError('profile_changed', 'Save ownership changed during gameplay');
+        PauseSaveSession();
+        session.conflict = true;
+        myGameInstance.SendMessage('YandexGame', 'PauseWebSaveGame');
+        HidePermanentShop();
+        const stored = session.persisted || !session.latest || session.latest === session.base;
+        if (stored) ShowAccountChanged();
+        else ShowUnsavedProgress(session);
+    }
+
+    function ShowUnsavedProgress(session) {
+        ShowSaveDialog(saveUiText.unsaved, [['save', saveUiText.save, () => {
+            if (KeepDraft(session)) ShowAccountChanged();
+            else ShowUnsavedProgress(session);
+        }], ['reload', saveUiText.reload, () => window.location.reload()]], saveUiText.changedTitle);
+    }
+
+    function SessionStillCurrent(session) {
+        if (!session || session !== saveSession || session.suspended) return false;
+        if (!session.player) return true;
+        try {
+            if (session.player.getUniqueID() === session.id && session.player.isAuthorized() === session.authorized) return true;
+        } catch (error) {
+            session.verified = false;
+            ReportSaveError('owner_identity', error);
+            return false;
+        }
+        OwnerChanged(session);
+        return false;
+    }
+
+    function CanCheckSaveOwner(session, purpose) {
+        // getPlayer has a separate limit of 20 calls per five minutes. Keep the draft local until a slot opens.
+        const now = Date.now();
+        session.ownerRequests = session.ownerRequests.filter(start => now - start < 300000);
+        const limit = ownerCheckLimits[purpose];
+        if (session.ownerRequests.length >= limit) {
+            if (purpose === 'write')
+                session.nextOwnerCheck = session.ownerRequests[session.ownerRequests.length - limit] + 300000;
+            if (purpose !== 'shop')
+                ReportSaveError('owner_check_deferred', 'The owner check is waiting for the SDK player-request budget');
+            return false;
+        }
+        if (purpose === 'write') session.nextOwnerCheck = 0;
+        return true;
+    }
+
+    function HasOwnerProof(session, blurGrace) {
+        const inFront = !session.blurredAt || Date.now() - session.blurredAt < blurGrace;
+        return inFront && session.ownerTarget && Date.now() - session.ownerCheckedAt < ownerCheckLifetime;
+    }
+
+    // While the page stays in front, the profile cannot be switched elsewhere. Leaving it drops the proof.
+    async function VerifySaveOwner(session, purpose = 'payment') {
+        if (!SessionStillCurrent(session) || !session.player) return false;
+        if (purpose === 'write' && HasOwnerProof(session, 3000) || purpose === 'shop-start' && HasOwnerProof(session, 0))
+            return session.ownerTarget;
+        if (session.ownerVerification) return session.ownerVerification;
+        if (!CanCheckSaveOwner(session, purpose === 'shop-start' ? 'shop' : purpose)) return false;
+        session.ownerRequests.push(Date.now());
+        session.ownerVerification = CheckPlatformOwner(session);
+        const verification = session.ownerVerification;
+        verification.finally(() => { if (session.ownerVerification === verification) session.ownerVerification = null; });
+        return verification;
+    }
+
+    async function CheckPlatformOwner(session) {
+        const proofId = session.proofId;
+        try {
+            let current = await SaveRequest(() => ysdk.getPlayer({ scopes: false }), 'SDK save owner verification');
+            if (session !== saveSession || session.suspended) return false;
+            if (session.authorized && !current.isAuthorized()) {
+                // The SDK can report a guest for a moment. Interrupt the game only after a second look.
+                session.ownerRequests.push(Date.now());
+                current = await SaveRequest(() => ysdk.getPlayer({ scopes: false }), 'SDK save owner confirmation');
+                if (session !== saveSession || session.suspended) return false;
+            }
+            if (current.getUniqueID() === session.id && current.isAuthorized() === session.authorized) {
+                if (proofId === session.proofId) {
+                    session.ownerTarget = current;
+                    session.ownerCheckedAt = Date.now();
+                }
+                return current;
+            }
+            OwnerChanged(session, current);
+            return false;
+        } catch (error) {
+            session.verified = false;
+            session.ownerTarget = null;
+            HidePermanentShop();
+            console.warn('Could not recheck save owner:', error);
+            ReportSaveError('owner_verification', error);
+            if (session.ready) UpdateSaveStatus(session);
+            return false;
+        }
+    }
+
+    function OwnerChanged(session, current) {
+        session.ownerTarget = null;
+        if (session.ready) {
+            LeaveChangedProfile(session);
+            return;
+        }
+        if (accountSelectionOpen) return;
+        ReportSaveError('profile_changed', 'The SDK confirmed a different profile during startup');
+        session.suspended = true;
+        if (session.pendingLoad) {
+            if (!ReloadForSave(session, 'profile')) ShowAccountChanged();
+            return;
+        }
+        saveSession = null;
+        InitPlayer(photoSizeForInit, scopesForInit, current);
+    }
+
+    function CanUsePlayerServices(session = saveSession) {
+        return Boolean(session?.ready && session.player && SessionStillCurrent(session) && session.verified
+            && !session.unowned && !session.conflict && !session.departing);
+    }
+
+    // Очки в лидерборд через ysdk.leaderboards.setScore (getLeaderboards() в SDK устарел). Успех пишется только после
+    // ответа Яндекса, отказ — с причиной (не авторизован, чаще раза в секунду, нет таблицы с таким именем — 404).
+    function SetLeaderboardScore(score)
+    {
+        if (!CanUsePlayerServices())
+            return false;
+        console.log('SetLeaderboardScore ' + score);
+        try
+        {
+            ysdk.leaderboards.setScore(scoreLeaderboard, score).then(
+                () => console.log('leaderboard score set ' + score),
+                e => console.error('Leaderboard setScore failed:', e && e.message ? e.message : e));
+            return true;
+        }
+        catch (e)
+        {
+            console.error('CRASH Set Leader board Scores: ', e.message);
+            return false;
+        }
+    }
+
+    //function GetLanguage() {
+    //    try {
+    //        return ysdk.environment.i18n.lang;
+    //    } catch (e) {
+    //        console.error('CRASH Language Request: ', e.message);
+    //    }
+    //}
+
+    function LanguageRequest() {
+        try {
+            const language = (navigator.language || 'en').split('-')[0];
+            myGameInstance.SendMessage('YandexGame', 'SetLanguage', language);
+
+        } catch (e) {
+            console.error('CRASH Language Request: ', e.message);
+        }
+    }
+
+    function RequestingEnvironmentData() {
+        const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        myGameInstance?.SendMessage('YandexGame', 'SetEnvironmentData', JSON.stringify({
+            language: (navigator.language || 'en').split('-')[0],
+            deviceType: mobile ? 'mobile' : 'desktop',
+            isMobile: mobile,
+            isDesktop: !mobile,
+            promptCanShow: false,
+            reviewCanShow: false
+        }));
+    }
+
+    function Review() {}
+
+    function PromptShow() {
+        myGameInstance?.SendMessage('YandexGame', 'OnPromptFail');
+    }
+
+
+    fetch(loaderUrl).then(async response => {
+        if (!response.ok) throw new Error("Unity-Loader: HTTP " + response.status);
+        const url = URL.createObjectURL(new Blob([await response.text()], { type: "application/javascript" }));
+        script.src = url;
+        script.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+        document.body.appendChild(script);
+    }).catch(ShowStartupError);
+</script>
+</body>
+</html>
