@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111514">
+  <title>Sandboxels · Launcher von Anton</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #111514; color: #e9eee7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 26px; }
+    main { width: min(670px, 100%); background: #191f1c; border: 1px solid #35433a; border-radius: 22px; padding: clamp(22px, 6vw, 48px); }
+    h1 { margin: 0 0 8px; line-height: 1.05; font-size: clamp(3rem, 11vw, 5rem); letter-spacing: -.075em; }
+    h2 { margin: 0; font-size: 1.3rem; }
+    p, ol { color: #bdc9bf; }
+    ol { padding-left: 1.4em; }
+    li + li { margin-top: .5em; }
+    section { border-top: 1px solid #35433a; margin-top: 30px; padding-top: 24px; }
+    .action { display: inline-block; font: inherit; font-weight: 720; text-decoration: none; padding: 10px 18px; border-radius: 9px; border: 1px solid transparent; cursor: pointer; }
+    .primary { background: #b7f578; color: #13260b; }
+    .secondary { background: #26332c; border-color: #43574a; color: #e9eee7; }
+    .copy { display: flex; flex-wrap: wrap; gap: 8px; }
+    input { flex: 1 1 230px; min-width: 0; padding: 10px; font: 14px ui-monospace, monospace; background: #111514; color: inherit; border: 1px solid #43574a; border-radius: 9px; }
+    #status { min-height: 1.6em; margin: 6px 0 0; }
+    a { color: #b7f578; }
+    footer { margin-top: 20px; font-size: .9rem; color: #bdc9bf; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sandboxels</h1>
+    <p>Das Original von R74n mit Antons Bauwerkstatt.</p>
+    <a class="action primary" href="https://neal.fun/sandboxels/" target="_blank" rel="noopener">Original starten</a>
+    <section>
+      <h2>Bauwerkstatt einmalig einrichten</h2>
+      <ol>
+        <li>Kopiere die Mod-Adresse.</li>
+        <li>Öffne im Spiel <strong>Mods</strong>, füge die Adresse ein, drücke Enter und lade das Spiel neu.</li>
+        <li>Öffne <strong>Bauwerkstatt</strong> oberhalb des Spielfelds. Mit <strong>Demo einfügen</strong> und <strong>Bauplan anwenden</strong> baust du das erste Haus.</li>
+      </ol>
+      <div class="copy">
+        <input id="mod" aria-label="Mod-Adresse" readonly value="https://cdn.jsdelivr.net/gh/AntonOG22/browser-games@main/sandboxels/build-mod.js">
+        <button class="action secondary" type="button" id="copy">Mod-Adresse kopieren</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+    <footer><a href="https://github.com/AntonOG22/browser-games/tree/main/sandboxels">Launcher und Mod auf GitHub</a> · <a href="https://github.com/R74nCom/sandboxels">Original auf GitHub</a></footer>
+  </main>
+  <script>
+    document.querySelector('#copy').addEventListener('click', async () => {
+      const field = document.querySelector('#mod');
+      const status = document.querySelector('#status');
+      try {
+        await navigator.clipboard.writeText(field.value);
+        status.textContent = 'Mod-Adresse kopiert.';
+      } catch {
+        field.focus();
+        field.select();
+        status.textContent = 'Mod-Adresse markiert. Du kannst sie jetzt kopieren.';
+      }
+    });
+  </script>
+</body>
+</html>
