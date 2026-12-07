@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const materials = ['wall', 'brick', 'stone', 'glass', 'wood', 'sand', 'water', 'dirt', 'plant', 'concrete', 'steel', 'snow', 'ice'];
+  const materials = ['wall', 'brick', 'rock_wall', 'glass', 'wood', 'sand', 'water', 'dirt', 'plant', 'concrete', 'steel', 'snow', 'ice'];
   const coordinate = { type: 'integer', minimum: 0, maximum: 100 };
   const schema = {
     type: 'object',
@@ -25,7 +25,7 @@
   };
   const demo = {
     shapes: [
-      { shape: 'rect', element: 'stone', x1: 11, y1: 87, x2: 89, y2: 92 },
+      { shape: 'rect', element: 'rock_wall', x1: 11, y1: 87, x2: 89, y2: 92 },
       { shape: 'rect', element: 'brick', x1: 23, y1: 57, x2: 25, y2: 86 },
       { shape: 'rect', element: 'brick', x1: 74, y1: 57, x2: 76, y2: 86 },
       { shape: 'rect', element: 'glass', x1: 26, y1: 57, x2: 73, y2: 59 },

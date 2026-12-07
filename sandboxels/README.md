@@ -11,7 +11,7 @@ Der Launcher in `index.html` öffnet die aktuelle offizielle Version von [Sandbo
 ```json
 {
   "shapes": [
-    {"shape": "rect", "element": "stone", "x1": 10, "y1": 90, "x2": 90, "y2": 95},
+    {"shape": "rect", "element": "rock_wall", "x1": 10, "y1": 90, "x2": 90, "y2": 95},
     {"shape": "line", "element": "wood", "x1": 20, "y1": 90, "x2": 50, "y2": 40}
   ]
 }
@@ -19,7 +19,7 @@ Der Launcher in `index.html` öffnet die aktuelle offizielle Version von [Sandbo
 
 `rect` füllt ein Rechteck, `line` zeichnet eine Linie. Alle Koordinaten sind ganze Prozentpunkte. Links oben ist `0,0`. Spätere Formen im selben Plan haben Vorrang. Bereits belegte Felder bleiben erhalten. Die Simulation pausiert beim Bauen und kann anschließend über **Pause** fortgesetzt werden.
 
-Materialien: `wall`, `brick`, `stone`, `glass`, `wood`, `sand`, `water`, `dirt`, `plant`, `concrete`, `steel`, `snow`, `ice`.
+Materialien: `wall`, `brick`, `rock_wall`, `glass`, `wood`, `sand`, `water`, `dirt`, `plant`, `concrete`, `steel`, `snow`, `ice`.
 
 Ein Link der Form `https://neal.fun/sandboxels/#bauplan=<URL-kodiertes JSON>` füllt das Feld bei installiertem Mod. Die Anwendung startet über die Schaltfläche im Spiel.
 
