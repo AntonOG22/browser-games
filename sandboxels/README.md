@@ -3,7 +3,7 @@
 Der Launcher in `index.html` öffnet die aktuelle offizielle Version von [Sandboxels](https://neal.fun/sandboxels/) und zeigt die Adresse des Baumods. Sandboxels gehört [R74n](https://github.com/R74nCom/sandboxels). Das Spiel wird von seiner offiziellen Website geladen.
 
 1. Im Original **Mods** öffnen.
-2. `https://cdn.jsdelivr.net/gh/AntonOG22/browser-games@main/sandboxels/build-mod.js` eingeben, mit Enter bestätigen und das Spiel neu laden.
+2. `https://cdn.jsdelivr.net/gh/AntonOG22/browser-games@96868bf3ad01528dfeea99bae06f955917b72239/sandboxels/build-mod.js` eingeben, mit Enter bestätigen und das Spiel neu laden.
 3. **Bauwerkstatt** öffnen und einen JSON-Bauplan einsetzen. Für den Einstieg gibt es dort **Demo einfügen**.
 
 ## Baupläne
