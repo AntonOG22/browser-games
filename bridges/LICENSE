@@ -1,0 +1,91 @@
+Dieses Spiel: Bridges aus Simon Tathams Puzzle-Sammlung, HTML5-Fassung von Mike Edmunds.
+
+=== Lizenz der HTML5-Fassung (medmunds/puzzles) ===
+[MIT License]
+
+This software is copyright 2013 Mike Edmunds, except where noted below.
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation files
+(the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software,
+and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+--------------------------------------------------------------------
+Exceptions
+--------------------------------------------------------------------
+
+Based on...
+
+Simon Tatham's Portable Puzzle Collection
+    http://www.chiark.greenend.org.uk/~sgtatham/puzzles/
+    MIT License
+
+
+Also incorporates (or loads) code from...
+
+Emscripten (runtime libraries)
+    https://github.com/kripken/emscripten
+    MIT License
+
+jQuery
+    http://jquery.com/
+    MIT License
+
+jQuery-requestAnimationFrame
+    https://github.com/gnarf37/jquery-requestAnimationFrame
+    MIT License
+
+Bootstrap
+    http://twitter.github.com/bootstrap/
+    Apache License 2.0
+
+explorercanvas
+    https://code.google.com/p/explorercanvas/
+    Apache License 2.0
+
+html5shiv
+    https://code.google.com/p/html5shiv/
+    MIT License
+
+=== Lizenz des Originals (Simon Tatham, puzzles) ===
+This software is copyright (c) 2004-2012 Simon Tatham.
+
+Portions copyright Richard Boulton, James Harvey, Mike Pinna, Jonas
+Kölker, Dariusz Olszewski, Michael Schierl, Lambros Lambrou, Bernd
+Schmidt, Steffen Bauer, Lennard Sprong and Rogier Goossens.
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation files
+(the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software,
+and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
