@@ -74,6 +74,8 @@ function shim(BASE, KEY) {
     ad: sdk({ requestAd: (type, cb = {}) => { cb.adStarted && cb.adStarted(); cb.adFinished && cb.adFinished(); return ok(); }, hasAdblock: () => Promise.resolve(false) }),
     game: sdk({}), banner: sdk({}), data: sdk({ getItem: k => store() && store().getItem(k), setItem: (k, v) => store() && store().setItem(k, v) }),
     user: sdk({ isUserAccountAvailable: false }) }) });
+  // Ladeanzeige von 55gms: nur Attrappe, die Teildateien sind schon zusammengefügt.
+  for (const n of ["GameLoader", "GameParts"]) window[n] = new Proxy({}, { get: () => () => {} });
   window.open = () => null;
   if (navigator.sendBeacon) navigator.sendBeacon = () => true;
 
