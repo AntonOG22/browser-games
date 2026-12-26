@@ -1,6 +1,6 @@
 # Spiele für Moki: Prüfungen
 
-Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen und ohne Fehler geprüft: 21 (davon noch nicht bespielt).**
+Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen und ohne Fehler geprüft: 31 (davon noch nicht bespielt).**
 
 ## Tabelle
 
@@ -27,6 +27,16 @@ Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen
 | 19 | pattern | pattern | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
 | 20 | pearl | pearl | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
 | 21 | pegs | pegs | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
+| 22 | range | range | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
+| 23 | rect | rect | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
+| 24 | samegame | samegame | Geschicklichkeit | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
+| 25 | signpost | signpost | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
+| 26 | singles | singles | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Ein Lauf mit jQuery-Blockade (jsDelivr), beim Wiederholen ohne Fehler. |
+| 27 | sixteen | sixteen | Geschicklichkeit | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
+| 28 | slant | slant | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
+| 29 | solo | solo | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
+| 30 | tents | tents | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
+| 31 | towers | towers | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
 
 ## Aussortiert
 

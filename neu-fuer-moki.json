@@ -250,5 +250,125 @@
       "#7a4a1e"
     ],
     "description": "Spring mit den Murmeln über andere und entferne sie, bis nur noch eine übrig bleibt."
+  },
+  {
+    "id": "range",
+    "title": "Range",
+    "url": "#/play/range",
+    "category": "Denken",
+    "image": "range.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Setze Zahlen ins Gitter, damit jede Zahl im Rahmen zu den Feldern passt. Schwarze Felder dürfen nicht nebeneinander liegen."
+  },
+  {
+    "id": "rect",
+    "title": "Rectangles",
+    "url": "#/play/rect",
+    "category": "Denken",
+    "image": "rect.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Teile das Gitter in Rechtecke, sodass jedes Rechteck genau eine Zahl enthält, die seine Fläche angibt."
+  },
+  {
+    "id": "samegame",
+    "title": "Same Game",
+    "url": "#/play/samegame",
+    "category": "Geschicklichkeit",
+    "image": "samegame.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Entferne Gruppen gleichfarbiger Steine. Wer die Steine clever räumt, bekommt mehr Punkte."
+  },
+  {
+    "id": "signpost",
+    "title": "Signpost",
+    "url": "#/play/signpost",
+    "category": "Denken",
+    "image": "signpost.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Verbinde die Felder in Reihenfolge mit Pfeilen, die jeweils in die richtige Richtung zeigen."
+  },
+  {
+    "id": "singles",
+    "title": "Singles",
+    "url": "#/play/singles",
+    "category": "Denken",
+    "image": "singles.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Verstecke Zahlen so im Gitter, dass keine Zahl zweimal in einer Reihe oder Spalte steht."
+  },
+  {
+    "id": "sixteen",
+    "title": "Sixteen",
+    "url": "#/play/sixteen",
+    "category": "Geschicklichkeit",
+    "image": "sixteen.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Schiebe die Reihen und Spalten des Zahlenquadrats, bis die Zahlen in der richtigen Reihenfolge stehen."
+  },
+  {
+    "id": "slant",
+    "title": "Slant",
+    "url": "#/play/slant",
+    "category": "Denken",
+    "image": "slant.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Zeichne in jedes Feld eine Diagonale, sodass die Zahlen an den Ecken stimmen."
+  },
+  {
+    "id": "solo",
+    "title": "Solo",
+    "url": "#/play/solo",
+    "category": "Denken",
+    "image": "solo.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Fülle das Sudoku-artige Gitter mit Zahlen, die in Reihen, Spalten und Blöcken nur einmal vorkommen."
+  },
+  {
+    "id": "tents",
+    "title": "Tents",
+    "url": "#/play/tents",
+    "category": "Denken",
+    "image": "tents.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Stelle Zelte neben die Bäume, sodass jeder Baum genau ein Zelt hat und die Zahlen am Rand stimmen."
+  },
+  {
+    "id": "towers",
+    "title": "Towers",
+    "url": "#/play/towers",
+    "category": "Denken",
+    "image": "towers.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Setze Türme unterschiedlicher Höhe in ein Lateinisches Quadrat. Die Zahlen am Rand zeigen die Sichtbarkeit."
   }
 ]
