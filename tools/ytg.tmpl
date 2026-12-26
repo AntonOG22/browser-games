@@ -29,7 +29,7 @@ function shim(BASE, KEY) {
     constructor(u, b) { if (b !== undefined && String(b).startsWith("about:")) b = BASE; b === undefined ? super(u) : super(u, b); }
   };
   // Manche Spiele haben feste Adressen auf die Quell-Sammlung: auf unsere Kopie umlenken.
-  const local = u => String(u).replace(/^https:\/\/(raw\.githubusercontent\.com\/bubbls\/youtube-playables\/(refs\/heads\/)?[^/]+|cdn\.jsdelivr\.net\/gh\/bubbls\/youtube-playables@[^/]+)\/[^/]+\//, BASE);
+  const local = u => String(u).replace(/^https:\/\/(cdn\.jsdelivr\.net\/gh\/55gms\/assets@[^/]+|raw\.githubusercontent\.com\/55gms\/assets\/(refs\/heads\/)?[^/]+)\/misc\/[^/]+\//, BASE).replace(/^https:\/\/(raw\.githubusercontent\.com\/bubbls\/youtube-playables\/(refs\/heads\/)?[^/]+|cdn\.jsdelivr\.net\/gh\/bubbls\/youtube-playables@[^/]+)\/[^/]+\//, BASE);
   const xhrOpen = XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open = function (m, u, ...rest) { return xhrOpen.call(this, m, local(u), ...rest); };
   try { navigator.getGamepads(); } catch (e) { navigator.getGamepads = () => []; }
@@ -66,6 +66,14 @@ function shim(BASE, KEY) {
     audio: loose({ isEnabled: () => true, subscribe: off() }),
     storage: loose({ getItem: k => store() && store().getItem(KEY + k), setItem: (k, v) => store() && store().setItem(KEY + k, v) }) });
   window.GAMESNACKS = loose({ isAudioEnabled: () => true, subscribeToAudioUpdates: () => {} });
+  // Poki- und CrazyGames-Attrappe: fest gesetzt, damit Platzhalter im Spiel sie nicht ersetzen.
+  const sdk = own => new Proxy(own, { get: (t, k) => k in t ? t[k] : typeof k === "string" && k !== "then" ? () => ok() : undefined });
+  const lock = (name, value) => Object.defineProperty(window, name, { configurable: false, get: () => value, set() {} });
+  lock("PokiSDK", sdk({ init: ok, rewardedBreak: yes, commercialBreak: ok, getURLParam: () => "", isAdBlocked: () => false, shareableURL: () => Promise.resolve("") }));
+  lock("CrazyGames", { SDK: sdk({ init: ok, getEnvironment: () => Promise.resolve("disabled"),
+    ad: sdk({ requestAd: (type, cb = {}) => { cb.adStarted && cb.adStarted(); cb.adFinished && cb.adFinished(); return ok(); }, hasAdblock: () => Promise.resolve(false) }),
+    game: sdk({}), banner: sdk({}), data: sdk({ getItem: k => store() && store().getItem(k), setItem: (k, v) => store() && store().setItem(k, v) }),
+    user: sdk({ isUserAccountAvailable: false }) }) });
   window.open = () => null;
   if (navigator.sendBeacon) navigator.sendBeacon = () => true;
 
@@ -74,7 +82,7 @@ function shim(BASE, KEY) {
   const setAttr = Element.prototype.setAttribute;
   let chain = Promise.resolve();
   function load(el, value) {
-    const url = new URL(value, document.baseURI).href;
+    const url = new URL(String(value).replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/55gms\/assets@[^/]+\/misc\/[^/]+\//, BASE), document.baseURI).href;
     if (!url.startsWith(BASE)) { desc.set.call(el, url); return; }
     const code = fetch(url).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)));
     code.catch(() => {});
@@ -123,6 +131,8 @@ function shim(BASE, KEY) {
       ? new Response(r.body, { status: 200, headers: { "Content-Type": "application/wasm" } }) : r);
 }
 
+// Feste Adressen auf die Quell-Sammlung 55gms zeigen auf unsere Kopie.
+const own = u => String(u).replace(/^https:\/\/(cdn\.jsdelivr\.net\/gh\/55gms\/assets@[^/]+|raw\.githubusercontent\.com\/55gms\/assets\/(refs\/heads\/)?[^/]+)\/misc\/[^/]+\//, BASE);
 const get = async path => {
   const r = await fetch(new URL(path, BASE));
   if (!r.ok) throw new Error(path + ": HTTP " + r.status);
@@ -138,9 +148,10 @@ async function start() {
   doc.querySelectorAll("[nonce]").forEach(e => e.removeAttribute("nonce"));
 
   for (const link of doc.querySelectorAll('link[rel="stylesheet"][href]')) {
-    const href = new URL(link.getAttribute("href"), BASE);
+    const href = new URL(own(link.getAttribute("href")), BASE);
     if (href.host === "fonts.googleapis.com") continue;  // Google-Schriften sind erlaubt
-    const css = (await get(href)).replace(/url\((['"]?)(?!data:|https?:)([^)'"]+)\1\)/g,
+    if (!href.href.startsWith(BASE)) { link.remove(); continue; }
+    const css = (await get(href).catch(() => "")).replace(/url\((['"]?)(?!data:|https?:)([^)'"]+)\1\)/g,
       (m, q, p) => 'url("' + new URL(p, href).href + '")');
     const style = doc.createElement("style");
     style.textContent = css;
@@ -149,7 +160,7 @@ async function start() {
 
   const late = [];
   for (const s of doc.querySelectorAll("script[src]")) {
-    const src = s.getAttribute("src");
+    const src = own(s.getAttribute("src"));
     if (!new URL(src, BASE).href.startsWith(BASE)) { s.remove(); continue; }  // Fremdserver nie laden
     s.removeAttribute("src");
     s.removeAttribute("crossorigin");
