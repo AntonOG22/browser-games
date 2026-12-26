@@ -1,6 +1,6 @@
 # Spiele für Moki: Prüfungen
 
-Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen und ohne Fehler geprüft: 40 (davon noch nicht bespielt).**
+Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen und ohne Fehler geprüft: 43 (davon noch nicht bespielt).**
 
 ## Tabelle
 
@@ -46,6 +46,9 @@ Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen
 | 38 | snake | snake | Geschicklichkeit | MIT | ca. 0,1 bis 0,3 MB | geladen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop und Handy geladen, Spielfeld gesehen. Nicht bespielt. |
 | 39 | dino-jumping | dino-jumping | Geschicklichkeit | MIT | ca. 0,1 bis 0,3 MB | geladen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop und Handy geladen, Startbild gesehen. Grafik nicht eindeutig geprüft, nicht bespielt. |
 | 40 | chrome-dino | chrome-dino | Geschicklichkeit | MIT | ca. 0,1 bis 0,3 MB | geladen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop und Handy geladen, Dino läuft im Startbild. Canvas-Bildquelle auf CORS umgestellt. Nicht bespielt. |
+| 41 | tictactoe | tictactoe | Denken | MIT | ca. 0,1 bis 11 MB | geladen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Geladen und Startbild gesehen. Nicht bespielt. |
+| 42 | hangman | hangman | Denken | MIT | ca. 0,1 bis 11 MB | geladen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Geladen, Eingabeformular gesehen. Nicht bespielt. Spielt zu zweit, ein Spieler gibt das Wort ein. |
+| 43 | tower-defense | tower-defense | Strategie | MIT | ca. 0,1 bis 11 MB | geladen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Geladen und Startbild gesehen. Audio-Anfragen wurden teils abgebrochen (vermutlich Vorladen), nicht geklärt. Nicht bespielt. |
 
 ## Aussortiert
 

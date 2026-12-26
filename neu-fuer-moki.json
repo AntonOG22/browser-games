@@ -478,5 +478,41 @@
       "#7a4a1e"
     ],
     "description": "Die Offline-Dino-Runde aus Chrome: Spring über Kakteen und duck dich unter Vögeln."
+  },
+  {
+    "id": "tictactoe",
+    "title": "Tic-Tac-Toe",
+    "url": "#/play/tictactoe",
+    "category": "Denken",
+    "image": "tictactoe.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Drei in einer Reihe gewinnt. Gegen den Computer oder zu zweit am selben Gerät."
+  },
+  {
+    "id": "hangman",
+    "title": "Hangman",
+    "url": "#/play/hangman",
+    "category": "Denken",
+    "image": "hangman.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Galgenmännchen: Ein Spieler gibt ein geheimes Wort ein, der andere errät es Buchstabe für Buchstabe."
+  },
+  {
+    "id": "tower-defense",
+    "title": "Tower Defense",
+    "url": "#/play/tower-defense",
+    "category": "Strategie",
+    "image": "tower-defense.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Baue Türme auf dem Weg der Gegner und halte sie so lange wie möglich auf."
   }
 ]
