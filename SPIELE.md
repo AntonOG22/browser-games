@@ -1,6 +1,6 @@
 # Spiele für Moki: Prüfungen
 
-Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen und ohne Fehler geprüft: 11 (davon noch nicht bespielt).**
+Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen und ohne Fehler geprüft: 21 (davon noch nicht bespielt).**
 
 ## Tabelle
 
@@ -17,6 +17,16 @@ Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen
 | 9 | guess | guess | Denken | MIT (Edmunds, Tatham) | ca. 0,7 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Konsolenfehler, keine fremden Anfragen (Desktop und 390 px). |
 | 10 | inertia | inertia | Geschicklichkeit | MIT (Edmunds, Tatham) | ca. 0,7 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Konsolenfehler, keine fremden Anfragen (Desktop und 390 px). |
 | 11 | keen | keen | Denken | MIT (Edmunds, Tatham) | ca. 0,7 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Konsolenfehler, keine fremden Anfragen (Desktop und 390 px). |
+| 12 | lightup | lightup | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
+| 13 | loopy | loopy | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
+| 14 | magnets | magnets | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
+| 15 | map | map | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
+| 16 | mines | mines | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
+| 17 | net | net | Geschicklichkeit | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
+| 18 | netslide | netslide | Geschicklichkeit | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
+| 19 | pattern | pattern | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
+| 20 | pearl | pearl | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
+| 21 | pegs | pegs | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop: beim ersten Lauf einmal jQuery-Datei von jsDelivr blockiert, beim Wiederholen ohne Fehler. |
 
 ## Aussortiert
 

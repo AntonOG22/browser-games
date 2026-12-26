@@ -130,5 +130,125 @@
       "#7a4a1e"
     ],
     "description": "Fülle das Gitter mit Zahlen, damit jede Rechnung im markierten Block stimmt."
+  },
+  {
+    "id": "lightup",
+    "title": "Light Up",
+    "url": "#/play/lightup",
+    "category": "Denken",
+    "image": "lightup.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Setze Lampen so ins Gitter, dass alle weißen Felder hell werden, ohne dass sich zwei Lampen sehen."
+  },
+  {
+    "id": "loopy",
+    "title": "Loopy",
+    "url": "#/play/loopy",
+    "category": "Denken",
+    "image": "loopy.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Zeichne eine einzige geschlossene Schleife durch das Gitter, die alle Zahlen an den Kanten stimmt."
+  },
+  {
+    "id": "magnets",
+    "title": "Magnets",
+    "url": "#/play/magnets",
+    "category": "Denken",
+    "image": "magnets.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Platziere die Magnete so, dass jede Reihe und Spalte die vorgegebenen Pole zeigt."
+  },
+  {
+    "id": "map",
+    "title": "Map",
+    "url": "#/play/map",
+    "category": "Denken",
+    "image": "map.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Färbe die Länder mit vier Farben, sodass keine zwei Nachbarländer gleich aussehen."
+  },
+  {
+    "id": "mines",
+    "title": "Mines",
+    "url": "#/play/mines",
+    "category": "Denken",
+    "image": "mines.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Der Klassiker Minensucher: Decke alle Felder auf, ohne eine Mine zu treffen."
+  },
+  {
+    "id": "net",
+    "title": "Net",
+    "url": "#/play/net",
+    "category": "Geschicklichkeit",
+    "image": "net.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Drehe die Kabel, bis das Netz vom Startpunkt alle Felder verbindet."
+  },
+  {
+    "id": "netslide",
+    "title": "Netslide",
+    "url": "#/play/netslide",
+    "category": "Geschicklichkeit",
+    "image": "netslide.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Schiebe die Reihen und Spalten, bis das Netz vom Mittelpunkt aus alle Felder verbindet."
+  },
+  {
+    "id": "pattern",
+    "title": "Pattern",
+    "url": "#/play/pattern",
+    "category": "Denken",
+    "image": "pattern.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Male die Felder nach den Zahlen am Rand, die beschreiben, wie viele Blöcke jede Zeile füllen."
+  },
+  {
+    "id": "pearl",
+    "title": "Pearl",
+    "url": "#/play/pearl",
+    "category": "Denken",
+    "image": "pearl.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Verbinde die Perlen mit einer Schleife, die schwarze Perlen geradeaus und weiße Perlen mit Knick passiert."
+  },
+  {
+    "id": "pegs",
+    "title": "Pegs",
+    "url": "#/play/pegs",
+    "category": "Denken",
+    "image": "pegs.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Spring mit den Murmeln über andere und entferne sie, bis nur noch eine übrig bleibt."
   }
 ]
