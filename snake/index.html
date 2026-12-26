@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+
+<html>
+	
+	<head>
+    <title> SNAKE </title>
+    <style>
+      kbd{
+        padding: 2px;
+        background:white;
+        color:black;
+        border:2px solid black;
+        border-radius: 5px;
+      }
+    </style>
+  </head>
+	<body style = "background:rgb(20,20,20)">
+
+		<h3 style="color:white; text-align:center">use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> to move the snake and <kbd>P</kbd> to pause and unpause</h3>
+
+	  <div style="width:500px; margin:auto; box-shadow:0px 0px 15px white">
+    <canvas id = "sg" width = "500" height = "500"></canvas>
+    </div>
+		
+		<script>
+			//Starting settings
+			canvas = document.getElementById("sg");
+			cc = canvas.getContext("2d");
+			let p = 0;
+			window.onkeydown = input;
+			var difficult = 0; // 0 = classic 1 = easy-(don't die by himself) 2 = zen-(don't die)
+			var v = 8 //change the snake's velocity
+			//update interval
+			var interval = setInterval(update , 1000/v);
+			
+			//Update frame
+			function update(){
+				if(p == 0){
+					system();
+				}
+			}
+		
+			//Snake array
+			let snake = [];
+			snake[0] = {
+				x:250,
+				y:250,
+			}
+		
+			//Snake direction
+			let d;
+		
+			//Random apple
+			let apple = {
+				x:25*Math.floor(Math.random()*20),
+				y:25*Math.floor(Math.random()*20)
+			}
+		
+			//snake lenght
+			let score = 0;
+		
+			function collission(head,array,score){
+				for(let i = 0; i<score; i++){
+					if(head.x == array[i].x && head.y == array[i].y){
+						return true;
+					}
+				}
+			}
+
+      function capple(apple){
+          apple.x = 25*Math.floor(Math.random()*20);
+					apple.y = 25*Math.floor(Math.random()*20);
+					while(collission(apple,snake,score)){
+						console.log("APPLE RELOCATED");
+						apple.x = 25*Math.floor(Math.random()*20);
+						apple.y = 25*Math.floor(Math.random()*20);
+					}
+      }
+
+      capple(apple);
+	
+			//Draw game
+			function system(){
+				//Background
+				cc.fillStyle = "black";
+				cc.fillRect(0,0,canvas.width,canvas.height);
+			
+				//Draw apple
+				cc.fillStyle = "red";
+				cc.fillRect(apple.x,apple.y,25,25);
+				
+				//Draw snake
+				for(let i = 0;i<score+1;i++){
+					cc.strokeStyle = "green";
+					cc.strokeRect(snake[i].x,snake[i].y,25,25);
+					cc.fillStyle = "lime";
+					cc.fillRect(snake[i].x,snake[i].y,25,25);
+				}
+			
+				//Take snake's head position
+				let snakeX = snake[0].x;
+				let snakeY = snake[0].y;
+				
+				//Check if snake ate the appple
+				if(snakeX ==  apple.x && snakeY ==  apple.y){
+					score++;
+					capple(apple);
+				}else{
+					//Remove last snake's tail
+					snake.pop();
+				}	
+		
+				//Move snake
+				if(d == "LEFT")snakeX -= 25;
+				if(d == "UP")snakeY -= 25;
+				if(d == "RIGHT")snakeX += 25;
+				if(d == "DOWN")snakeY += 25;
+			
+				if(difficult == 2){
+					if(snakeX<0) snakeX = 475;
+					if(snakeY<0) snakeY = 475;
+					if(snakeX>475) snakeX = 0;
+					if(snakeY>475) snakeY = 0;
+				}
+		
+				//Create new head to the snake
+				let newHead = {
+					x:snakeX,
+					y:snakeY
+				}	
+		
+				//Game over rules
+				if(difficult == 0){
+					if(snakeX<0 || snakeY<0 || snakeX>475 || snakeY>475 || collission(newHead,snake,score)){
+						p = 2;
+            cc.fillStyle = "red";
+            cc.font = "bold 46px Arial";
+            cc.textAlign = 'center';
+            cc.fillText("Game Over", 250, 250);
+            cc.strokeStyle = "black";
+            cc.strokeText("Game Over", 250, 250);
+            cc.fillStyle = "red";
+            cc.font = "30px Arial";
+            cc.fillText("Press R to restart", 250, 280);
+            cc.strokeStyle = "black";
+            cc.strokeText("Press R to restart", 250, 280);
+						console.log("GAME OVER");
+						clearInterval(interval);
+					}
+				}else if(difficult == 1){
+					if(snakeX<0 || snakeY<0 || snakeX>475 || snakeY>475){
+						p = 2;
+            cc.fillStyle = "red";
+            cc.font = "bold 46px Arial";
+            cc.textAlign = 'center';
+            cc.fillText("Game Over", 250, 250);
+            cc.strokeStyle = "black";
+            cc.strokeText("Game Over", 250, 250);
+            cc.fillStyle = "red";
+            cc.font = "30px Arial";
+            cc.fillText("Press R to restart", 250, 280);
+            cc.strokeStyle = "black";
+            cc.strokeText("Press R to restart", 250, 280);
+						console.log("GAME OVER");
+						clearInterval(interval);
+					}
+				}
+		
+				//Add new the new snake's head
+				snake.unshift(newHead);
+			}
+
+			//Get keyboard inputs
+			function input(ev){
+		
+				//Get arrows inputs
+				if(ev.type ==  "keydown" && !ev.repeat){
+					if((ev.keyCode ==  37 || ev.keyCode ==  65) && d != "RIGHT" && p == 0){
+						console.log("LEFT");
+						d = "LEFT";
+					}
+		
+					if((ev.keyCode ==  38 || ev.keyCode ==  87) && d != "DOWN" && p == 0){
+						console.log("UP");
+						d = "UP";
+					}
+		
+					if((ev.keyCode ==  39 || ev.keyCode ==  68) && d != "LEFT" && p == 0){
+						console.log("RIGHT");
+						d = "RIGHT";
+					}
+		
+					if((ev.keyCode ==  40 || ev.keyCode ==  83) && d != "UP" && p == 0){
+						console.log("DOWN");
+						d = "DOWN";
+					}
+
+          if(ev.keyCode == 82 && p == 2){
+						console.log("reiniciado");
+						p = 0;
+            score = 0;
+            d = "";
+            snake = [];
+            
+            snake[0] = {
+              x:250,
+              y:250,
+            }
+
+            capple(apple);
+						interval = setInterval(update , 1000/v);
+					}
+			
+					if(ev.keyCode == 80 && p == 0){
+						console.log("PAUSE");
+						p = 1;
+						clearInterval(interval);
+					}else if(ev.keyCode == 80 && p!= 2){
+						console.log("PLAY");
+						p = 0;
+						interval = setInterval(update , 1000/v);
+					}
+			
+				}
+
+			}
+
+		</script>
+	</body>
+</html>
