@@ -124,6 +124,7 @@ async function start() {
 
   for (const link of doc.querySelectorAll('link[rel="stylesheet"][href]')) {
     const href = new URL(link.getAttribute("href"), BASE);
+    if (href.host === "fonts.googleapis.com") continue;  // Google-Schriften sind erlaubt
     const css = (await get(href)).replace(/url\((['"]?)(?!data:|https?:)([^)'"]+)\1\)/g,
       (m, q, p) => 'url("' + new URL(p, href).href + '")');
     const style = doc.createElement("style");
@@ -146,8 +147,8 @@ async function start() {
   csp.httpEquiv = "Content-Security-Policy";
   csp.content = ["default-src 'none'", "base-uri " + BASE,
     "script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:",
-    "style-src 'unsafe-inline'", "img-src " + BASE + " blob: data:", "media-src " + BASE + " blob: data:",
-    "font-src " + BASE + " blob: data:", "connect-src " + BASE + " blob: data:", "worker-src blob:"].join("; ");
+    "style-src 'unsafe-inline' https://fonts.googleapis.com", "img-src " + BASE + " blob: data:", "media-src " + BASE + " blob: data:",
+    "font-src " + BASE + " https://fonts.gstatic.com blob: data:", "connect-src " + BASE + " blob: data:", "worker-src blob:"].join("; ");
   const base = doc.createElement("base");
   base.href = BASE;
   const first = doc.createElement("script");
