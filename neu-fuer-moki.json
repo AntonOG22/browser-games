@@ -1,5 +1,134 @@
 [
-  { "id": "bridges", "title": "Bridges", "url": "#/play/bridges", "category": "Denken",
-    "image": "bridges.jpg", "colors": ["#f7ecd6", "#7a4a1e"],
-    "description": "Verbinde die Inseln mit Brücken, sodass jede Zahl genau so viele Brücken hat. Brücken dürfen sich nicht kreuzen." }
+  {
+    "id": "bridges",
+    "title": "Bridges",
+    "url": "#/play/bridges",
+    "category": "Denken",
+    "image": "bridges.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Verbinde die Inseln mit Brücken, sodass jede Zahl genau so viele Brücken hat. Brücken dürfen sich nicht kreuzen."
+  },
+  {
+    "id": "blackbox",
+    "title": "Black Box",
+    "url": "#/play/blackbox",
+    "category": "Denken",
+    "image": "blackbox.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Finde die versteckten Kugeln im Feld, indem du Strahlen von den Rändern schickst und ihre Ablenkungen beobachtest."
+  },
+  {
+    "id": "cube",
+    "title": "Cube",
+    "url": "#/play/cube",
+    "category": "Denken",
+    "image": "cube.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Rolle den Würfel über das Feld und bring alle Farben an die richtigen Stellen."
+  },
+  {
+    "id": "dominosa",
+    "title": "Dominosa",
+    "url": "#/play/dominosa",
+    "category": "Denken",
+    "image": "dominosa.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Lege alle Dominosteine so an, dass jede Paarung genau einmal vorkommt und die Zahlen stimmen."
+  },
+  {
+    "id": "fifteen",
+    "title": "Fifteen",
+    "url": "#/play/fifteen",
+    "category": "Denken",
+    "image": "fifteen.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Schiebe die Kacheln in die richtige Reihenfolge, bis die Zahlen von 1 bis 15 stimmen."
+  },
+  {
+    "id": "filling",
+    "title": "Filling",
+    "url": "#/play/filling",
+    "category": "Denken",
+    "image": "filling.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Fülle das Gitter mit Zahlen, sodass jede zusammenhängende Fläche zur Zahl im Feld passt."
+  },
+  {
+    "id": "flip",
+    "title": "Flip",
+    "url": "#/play/flip",
+    "category": "Denken",
+    "image": "flip.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Drehe die Felder so um, dass am Ende alle leuchten. Jeder Zug kippt auch die Nachbarn."
+  },
+  {
+    "id": "galaxies",
+    "title": "Galaxies",
+    "url": "#/play/galaxies",
+    "category": "Denken",
+    "image": "galaxies.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Teile das Feld in Galaxien auf, die jeweils symmetrisch um einen Punkt liegen."
+  },
+  {
+    "id": "guess",
+    "title": "Guess",
+    "url": "#/play/guess",
+    "category": "Denken",
+    "image": "guess.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Errate die geheime Farbfolge mit möglichst wenigen Versuchen, Hinweise gibt es nach jedem Zug."
+  },
+  {
+    "id": "inertia",
+    "title": "Inertia",
+    "url": "#/play/inertia",
+    "category": "Geschicklichkeit",
+    "image": "inertia.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Sammle alle Punkte auf dem Feld, ohne auf die Minen zu rutschen. Jeder Zug bewegt dich bis zur Wand."
+  },
+  {
+    "id": "keen",
+    "title": "Keen",
+    "url": "#/play/keen",
+    "category": "Denken",
+    "image": "keen.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Fülle das Gitter mit Zahlen, damit jede Rechnung im markierten Block stimmt."
+  }
 ]
