@@ -1,0 +1,5 @@
+[
+  { "id": "bridges", "title": "Bridges", "url": "#/play/bridges", "category": "Denken",
+    "image": "bridges.jpg", "colors": ["#f7ecd6", "#7a4a1e"],
+    "description": "Verbinde die Inseln mit Brücken, sodass jede Zahl genau so viele Brücken hat. Brücken dürfen sich nicht kreuzen." }
+]
