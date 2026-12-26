@@ -18,7 +18,7 @@ iframe{flex:1;width:100%;min-height:0;border:0;display:block}
 <iframe id="game" title="Dadish 2" allow="autoplay; fullscreen; gamepad"></iframe>
 <div id="status" role="status">Lade Dadish 2 …</div>
 <script>
-const BASE = "https://raw.githubusercontent.com/AntonOG22/browser-games/4c2ca5134e1acb5cb102df4f65cc35cd8ccda6fd/dadish2/";
+const BASE = "https://raw.githubusercontent.com/AntonOG22/browser-games/65f174770c0cc0a04f1a6a0100c07377d4a619a0/dadish2/";
 const frame = document.getElementById("game"), status = document.getElementById("status");
 
 // Läuft im Spielfenster, bevor irgendein Spielcode startet.
@@ -161,6 +161,8 @@ async function start() {
   const late = [];
   for (const s of doc.querySelectorAll("script[src]")) {
     const src = own(s.getAttribute("src"));
+    // Echte Werbe-SDKs weglassen, die Attrappe oben übernimmt.
+    if (/(poki-sdk|crazygames-sdk)[^\/]*\.js/i.test(src || "")) { s.remove(); continue; }
     if (!new URL(src, BASE).href.startsWith(BASE)) { s.remove(); continue; }  // Fremdserver nie laden
     s.removeAttribute("src");
     s.removeAttribute("crossorigin");

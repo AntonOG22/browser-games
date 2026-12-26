@@ -161,6 +161,8 @@ async function start() {
   const late = [];
   for (const s of doc.querySelectorAll("script[src]")) {
     const src = own(s.getAttribute("src"));
+    // Echte Werbe-SDKs weglassen, die Attrappe oben übernimmt.
+    if (/(poki-sdk|crazygames-sdk)[^\/]*\.js/i.test(src || "")) { s.remove(); continue; }
     if (!new URL(src, BASE).href.startsWith(BASE)) { s.remove(); continue; }  // Fremdserver nie laden
     s.removeAttribute("src");
     s.removeAttribute("crossorigin");
