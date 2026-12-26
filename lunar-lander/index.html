@@ -109,7 +109,7 @@
 
 <body>
   <script>
-    var WEB_SOCKET_URL = "node.seb.ly:8001";
+    var WEB_SOCKET_URL = ""; // Mehrspieler-Server entfernt (fremder Server)
     // var IP_ADDRESS = "<?php echo getIP(); ?>";
     // 	var pos = geo.getPosition();
     // 	var loc = geo.getLocation();
@@ -144,14 +144,6 @@
   _gaq.push(['_setAccount', 'UA-809606-12']);
   _gaq.push(['_trackPageview']);
 
-  (function() {
-    var ga = document.createElement('script');
-    ga.type = 'text/javascript';
-    ga.async = true;
-    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-    var s = document.getElementsByTagName('script')[0];
-    s.parentNode.insertBefore(ga, s);
-  })();
 </script>
 
 </html>
