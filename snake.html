@@ -33,7 +33,7 @@
   // Netz-Sperre im Spiel: nur eigene Dateien von BASE, blob: und data:.
   var CSP = "default-src 'none'; script-src 'unsafe-inline' " + ORIGIN + "; style-src 'unsafe-inline' " + ORIGIN +
             "; img-src " + ORIGIN + " data: blob:; font-src " + ORIGIN + " data:; connect-src " + ORIGIN + " blob: data:; " +
-            "media-src blob: data:; frame-src 'none'; form-action 'none'; base-uri " + ORIGIN;
+            "media-src " + ORIGIN + " blob: data:; frame-src 'none'; form-action 'none'; base-uri " + ORIGIN;
 
   fetch(BASE + "index.html", { mode: "cors" })
     .then(function (r) {
