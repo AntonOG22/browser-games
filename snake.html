@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snake</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1020; color: #e8f0ff; font-family: system-ui, sans-serif; overflow: hidden; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; height: 48px; display: flex; align-items: center; padding: 0 12px; background: #0b1020; z-index: 2; }
+  #back { border: 0; border-radius: 999px; padding: 8px 16px; font-weight: 700; color: #0b1020; cursor: pointer;
+          background: linear-gradient(90deg, #00e5a8, #ffd23f); }
+  #frame { position: fixed; top: 48px; left: 0; width: 100%; height: calc(100% - 48px); border: 0; display: none; }
+  #status { position: fixed; top: 48px; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
+            padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="bar"><button id="back" type="button">← Back to Moki</button></div>
+<div id="status">Snake wird geladen …</div>
+<iframe id="frame" title="Snake" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
+<script>
+(function () {
+  // Eigene Dateien: fester Commit, nur dieses Spiel-Verzeichnis.
+  var BASE = "https://cdn.jsdelivr.net/gh/AntonOG22/browser-games@9a79a6b931422f0581280a7e280fcf9e901f1918/snake/";
+  var ORIGIN = "https://cdn.jsdelivr.net";
+  var status = document.getElementById("status");
+  var frame = document.getElementById("frame");
+
+  document.getElementById("back").addEventListener("click", function () {
+    parent.postMessage("moki-close", "*");
+  });
+
+  // Netz-Sperre im Spiel: nur eigene Dateien von BASE, blob: und data:.
+  var CSP = "default-src 'none'; script-src 'unsafe-inline' " + ORIGIN + "; style-src 'unsafe-inline' " + ORIGIN +
+            "; img-src " + ORIGIN + " data: blob:; font-src " + ORIGIN + " data:; connect-src " + ORIGIN + " blob: data:; " +
+            "media-src blob: data:; frame-src 'none'; form-action 'none'; base-uri " + ORIGIN;
+
+  fetch(BASE + "index.html", { mode: "cors" })
+    .then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(function (html) {
+      var head = '<meta http-equiv="Content-Security-Policy" content="' + CSP.replace(/"/g, "&quot;") + '">' +
+                 '<base href="' + BASE + '">';
+      html = html.replace(/<head[^>]*>/i, function (m) { return m + head; });
+      frame.srcdoc = html;
+      frame.style.display = "block";
+      status.style.display = "none";
+    })
+    .catch(function (e) {
+      status.textContent = "Snake konnte nicht geladen werden (" + e.message + "). Bitte Verbindung prüfen und noch einmal versuchen.";
+    });
+})();
+</script>
+</body>
+</html>
