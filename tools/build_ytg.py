@@ -7,6 +7,7 @@ GAMES = {
     "aquapark-io": "Aquapark.io",
     "bridge-race": "Bridge Race", "stacky-dash": "Stacky Dash",
 }
+GAMES.update({"mr-racer": "Mr Racer", "parking-rush": "Parking Rush", "state-io": "State.io", "bazooka-boy": "Bazooka Boy", "maze-speedrun": "Maze Speedrun", "pokey-ball": "Pokey Ball", "draw-the-line": "Draw The Line", "pou": "Pou", "ball-blast": "Ball Blast", "sword-play": "Sword Play"})
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tmpl = open(os.path.join(root, "tools/ytg.tmpl"), encoding="utf-8").read()
 for gid in sys.argv[2:] or GAMES:

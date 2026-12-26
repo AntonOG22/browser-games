@@ -69,10 +69,28 @@ function shim(BASE, KEY) {
   }
   Object.defineProperty(HTMLScriptElement.prototype, "src", { configurable: true, enumerable: true,
     get() { return desc.get.call(this); }, set(v) { load(this, String(v)); } });
+  // Spielcode darf unsere Basis-Adresse nicht überschreiben.
+  Object.defineProperty(HTMLBaseElement.prototype, "href", { configurable: true, get() { return BASE; }, set() {} });
   Element.prototype.setAttribute = function (n, v) {
+    if (this instanceof HTMLBaseElement) return;
     if (this instanceof HTMLScriptElement && String(n).toLowerCase() === "src") load(this, String(v));
     else setAttr.call(this, n, v);
   };
+
+  const relink = el => {
+    if (!(el instanceof HTMLLinkElement) || el.rel !== "stylesheet" || !el.href.startsWith(BASE)) return false;
+    const href = el.href, style = document.createElement("style");
+    fetch(href).then(r => r.ok ? r.text() : Promise.reject()).then(css => {
+      style.textContent = css.replace(/url\((['"]?)(?!data:|https?:)([^)'"]+)\1\)/g, (m, q, u) => 'url("' + new NativeURL(u, href).href + '")');
+      el.dispatchEvent(new Event("load"));
+    }, () => el.dispatchEvent(new Event("error")));
+    document.head.appendChild(style);
+    return true;
+  };
+  for (const name of ["appendChild", "insertBefore"]) {
+    const native = Node.prototype[name];
+    Node.prototype[name] = function (node, ...rest) { return relink(node) ? node : native.call(this, node, ...rest); };
+  }
 
   // Bilder und Töne mit CORS laden, sonst verweigert WebGL die Texturen.
   for (const [proto, prop] of [[HTMLImageElement.prototype, "src"], [HTMLMediaElement.prototype, "src"]]) {
@@ -95,6 +113,8 @@ const get = async path => {
   if (!r.ok) throw new Error(path + ": HTTP " + r.status);
   return r.text();
 };
+// Eingesetzte Skripte behalten ihre Adresse in document.currentScript (webpack u. a. brauchen sie).
+const asIf = (url, code, attrs) => 'Object.defineProperty(document,"currentScript",{configurable:true,get:function(){return{tagName:"SCRIPT",src:' + JSON.stringify(url) + ',getAttribute:function(n){var a=' + JSON.stringify(attrs || {}) + '; return n in a ? a[n] : null}}}});' + code + "\n;delete document.currentScript;";
 const safe = code => code.replace(/<\/script/gi, "<\\/script");
 
 async function start() {
@@ -114,9 +134,10 @@ async function start() {
   const late = [];
   for (const s of doc.querySelectorAll("script[src]")) {
     const src = s.getAttribute("src");
+    if (!new URL(src, BASE).href.startsWith(BASE)) { s.remove(); continue; }  // Fremdserver nie laden
     s.removeAttribute("src");
     s.removeAttribute("crossorigin");
-    s.textContent = safe(await get(src).catch(() => ""));  // fehlt schon in der Quelle: überspringen
+    s.textContent = safe(asIf(new URL(src, BASE).href, await get(src).catch(() => "")));  // fehlt schon in der Quelle: überspringen
     if (s.hasAttribute("defer")) { s.removeAttribute("defer"); late.push(s); }
   }
   late.forEach(s => doc.body.appendChild(s));
