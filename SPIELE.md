@@ -14,5 +14,5 @@ Noch keine.
 
 ## Hinweise zur Prüfung
 
-- Test: Playwright, Chromium, geladen über den Launcher `bridges.html` Launcher `4b4d14e`, geladen wird der Spielstand fest bei Commit `5948551`.
+- Test: Playwright, Chromium, geladen über den Launcher `bridges.html` (Launcher-Commit `4b4d14e`), das Spiel selbst fest bei Commit `5948551`.
 - Zählt noch nicht als fertig: Spielzüge (Brücken ziehen), Neustart, Speichern und das Verhalten am Handy sind nicht geprüft.
