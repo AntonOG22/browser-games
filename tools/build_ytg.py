@@ -9,7 +9,7 @@ GAMES = {
 }
 GAMES.update({"mr-racer": "Mr Racer", "parking-rush": "Parking Rush", "state-io": "State.io", "bazooka-boy": "Bazooka Boy", "maze-speedrun": "Maze Speedrun", "pokey-ball": "Pokey Ball", "draw-the-line": "Draw The Line", "pou": "Pou", "ball-blast": "Ball Blast", "sword-play": "Sword Play"})
 GAMES.update({'sushi-roll': 'Sushi Roll', 'tower-crash-3d': 'Tower Crash 3D', 'scooter-xtreme': 'Scooter Xtreme', 'freekick-football': 'Freekick Football', 'dig-deep': 'Dig Deep', 'color-water-sort-3d': 'Color Water Sort 3D', 'bottle-jump-3d': 'Bottle Jump 3D', 'go-escape': 'Go Escape', 'cannon-balls-3d': 'Cannon Balls 3D', '99-balls-3d': '99 Balls 3D'})
-GAMES.update({'balloon-paradise': 'Balloon Paradise', 'bolly-beat': 'Bolly Beat', 'build-a-queen': 'Build A Queen', 'color-burst-3d': 'Color Burst 3D', 'harvest-io': 'Harvest IO', 'guess-their-answer': 'Guess Their Answer', 'find-the-alien': 'Find The Alien', 'kitchen-bazar': 'Kitchen Bazar', 'fork-n-sausage': 'Fork N Sausage', 'amaze': 'Amaze'})
+GAMES.update({'balloon-paradise': 'Balloon Paradise', 'bolly-beat': 'Bolly Beat', 'build-a-queen': 'Build A Queen', 'color-burst-3d': 'Color Burst 3D', 'tiletopia': 'Tiletopia', 'guess-their-answer': 'Guess Their Answer', 'find-the-alien': 'Find The Alien', 'kitchen-bazar': 'Kitchen Bazar', 'fork-n-sausage': 'Fork N Sausage', 'amaze': 'Amaze'})
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tmpl = open(os.path.join(root, "tools/ytg.tmpl"), encoding="utf-8").read()
 for gid in sys.argv[2:] or GAMES:
