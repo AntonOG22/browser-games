@@ -1,6 +1,6 @@
 # Spiele für Moki: Prüfungen
 
-Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen und ohne Fehler geprüft: 31 (davon noch nicht bespielt).**
+Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen und ohne Fehler geprüft: 36 (davon noch nicht bespielt).**
 
 ## Tabelle
 
@@ -37,6 +37,11 @@ Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen
 | 29 | solo | solo | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
 | 30 | tents | tents | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
 | 31 | towers | towers | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen. |
+| 32 | twiddle | twiddle | Geschicklichkeit | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen (Desktop und 390 px). |
+| 33 | undead | undead | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen (Desktop und 390 px). |
+| 34 | unequal | unequal | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen (Desktop und 390 px). |
+| 35 | unruly | unruly | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen (Desktop und 390 px). |
+| 36 | untangle | untangle | Geschicklichkeit | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen (Desktop und 390 px). |
 
 ## Aussortiert
 

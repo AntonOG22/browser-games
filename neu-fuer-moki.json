@@ -370,5 +370,65 @@
       "#7a4a1e"
     ],
     "description": "Setze Türme unterschiedlicher Höhe in ein Lateinisches Quadrat. Die Zahlen am Rand zeigen die Sichtbarkeit."
+  },
+  {
+    "id": "twiddle",
+    "title": "Twiddle",
+    "url": "#/play/twiddle",
+    "category": "Geschicklichkeit",
+    "image": "twiddle.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Drehe die Blöcke im Gitter, bis alle Muster auf die Zielform passen."
+  },
+  {
+    "id": "undead",
+    "title": "Undead",
+    "url": "#/play/undead",
+    "category": "Denken",
+    "image": "undead.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Finde Monster, Geister und Vampire in einem Gitter, indem du den Hinweisen an den Rändern folgst."
+  },
+  {
+    "id": "unequal",
+    "title": "Unequal",
+    "url": "#/play/unequal",
+    "category": "Denken",
+    "image": "unequal.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Fülle das Gitter mit Zahlen, bei denen die Zeichen zwischen den Feldern stimmen."
+  },
+  {
+    "id": "unruly",
+    "title": "Unruly",
+    "url": "#/play/unruly",
+    "category": "Denken",
+    "image": "unruly.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Färbe die Felder schwarz und weiß, ohne dass drei gleiche nebeneinander stehen."
+  },
+  {
+    "id": "untangle",
+    "title": "Untangle",
+    "url": "#/play/untangle",
+    "category": "Geschicklichkeit",
+    "image": "untangle.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Schiebe die Punkte so, dass sich keine Verbindungslinien mehr kreuzen."
   }
 ]
