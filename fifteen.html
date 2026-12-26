@@ -43,7 +43,7 @@
     .then(function (html) {
       var IMG_PATCH = "(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(!d||!d.set)return;Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){this.crossOrigin='anonymous';d.set.call(this,v);}});})();";
     var head = '<meta http-equiv="Content-Security-Policy" content="' + CSP.replace(/"/g, "&quot;") + '">' +
-                 '<base href="' + BASE + '">' + '<script>' + IMG_PATCH + '</script>';
+                 '<base href="' + BASE + '">' + '<script>' + IMG_PATCH + '<\/script>';
       html = html.replace(/<head[^>]*>/i, function (m) { return m + head; });
       frame.srcdoc = html;
       frame.style.display = "block";
