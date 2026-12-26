@@ -1,0 +1,14 @@
+"""Baut <spiel>.html aus tools/ytg.tmpl:  python3 tools/build_ytg.py <commit-sha> [spiel ...]"""
+import os, sys
+GAMES = {
+    "om-nom-run": "Om Nom Run", "8-ball-classic": "8 Ball Billiards",
+    "royal-towers-medieval-td": "Royal Towers", "dan-the-man": "Dan the Man",
+    "3d-bowling": "3D Bowling", "attack-hole": "Attack Hole", "archery-world-tour": "Archery World Tour",
+    "aquapark-io": "Aquapark.io",
+    "bridge-race": "Bridge Race", "stacky-dash": "Stacky Dash",
+}
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+tmpl = open(os.path.join(root, "tools/ytg.tmpl"), encoding="utf-8").read()
+for gid in sys.argv[2:] or GAMES:
+    out = tmpl.replace("__TITLE__", GAMES[gid]).replace("__SHA__", sys.argv[1]).replace("__ID__", gid)
+    open(os.path.join(root, gid + ".html"), "w", encoding="utf-8").write(out)
