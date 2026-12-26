@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>8 Ball Billiards</title>
+<style>
+html,body{height:100%;margin:0;background:#111;color:#fff;font:16px system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+header{display:flex;justify-content:flex-start;padding:6px 12px}
+header a{padding:9px 16px;border-radius:999px;background:linear-gradient(90deg,#00e5a8,#ffd23f);color:#04201a;font-weight:800;text-decoration:none}
+iframe{flex:1;width:100%;min-height:0;border:0;display:block}
+#status{position:absolute;inset:45% 1rem auto;text-align:center;pointer-events:none}
+</style>
+</head>
+<body>
+<header><a href="https://mokiorg.netlify.app">← Back to Moki</a></header>
+<iframe id="game" title="8 Ball Billiards" allow="autoplay; fullscreen; gamepad"></iframe>
+<div id="status" role="status">Lade 8 Ball Billiards …</div>
+<script>
+const BASE = "https://raw.githubusercontent.com/AntonOG22/browser-games/9fbf0d57a21b601bee2669e01a00e2bff05a6e23/8-ball-classic/";
+const frame = document.getElementById("game"), status = document.getElementById("status");
+
+// Läuft im Spielfenster, bevor irgendein Spielcode startet.
+function shim(BASE, KEY) {
+  // Im srcdoc ist location.href "about:srcdoc"; damit kann new URL() nichts auflösen.
+  const NativeURL = window.URL;
+  window.URL = class extends NativeURL {
+    constructor(u, b) { if (b !== undefined && String(b).startsWith("about:")) b = BASE; b === undefined ? super(u) : super(u, b); }
+  };
+  // Manche Spiele haben feste Adressen auf die Quell-Sammlung: auf unsere Kopie umlenken.
+  const local = u => String(u).replace(/^https:\/\/(raw\.githubusercontent\.com\/bubbls\/youtube-playables\/(refs\/heads\/)?[^/]+|cdn\.jsdelivr\.net\/gh\/bubbls\/youtube-playables@[^/]+)\/[^/]+\//, BASE);
+  const xhrOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (m, u, ...rest) { return xhrOpen.call(this, m, local(u), ...rest); };
+  try { navigator.getGamepads(); } catch (e) { navigator.getGamepads = () => []; }
+  const yes = () => Promise.resolve(true), ok = () => Promise.resolve(), off = () => () => {};
+  const store = () => { try { return localStorage; } catch (e) { return null; } };
+  // YouTube-SDK-Attrappe: keine Werbung, Belohnungen sofort.
+  window.ytgame = {
+    SDK_VERSION: "standalone", IN_PLAYABLES_ENV: false,
+    SdkError: function (t) { this.errorType = t; this.message = ""; },
+    SdkErrorType: { UNDEFINED: 0, GAMEAPI_UNDEFINED: 1 },
+    game: { firstFrameReady() {}, gameReady() {},
+      loadData: () => Promise.resolve((store() && store().getItem(KEY)) || ""),
+      saveData: d => { try { store().setItem(KEY, d); } catch (e) {} return ok(); } },
+    engagement: { sendScore: ok, openYTContent: ok },
+    ads: { requestAd: () => Promise.resolve(1), requestInterstitialAd: ok, requestRewardedAd: yes,
+      AdResult: { UNKNOWN: 0, SHOWED: 1, DISMISSED: 2, REJECTED: 3 } },
+    health: { logError() {}, logWarning() {} },
+    system: { getLanguage: () => Promise.resolve("en"), isAudioEnabled: () => true,
+      onAudioEnabledChange: off, onPause: off, onResume: off }
+  };
+  window.ytgamehelper = { myConsoleLog() {} };
+  window.open = () => null;
+  if (navigator.sendBeacon) navigator.sendBeacon = () => true;
+
+  // raw.githubusercontent liefert text/plain: nachgeladene Skripte als Blob mit JS-Typ einsetzen.
+  const desc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+  const setAttr = Element.prototype.setAttribute;
+  let chain = Promise.resolve();
+  function load(el, value) {
+    const url = new URL(value, document.baseURI).href;
+    if (!url.startsWith(BASE)) { desc.set.call(el, url); return; }
+    const code = fetch(url).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)));
+    code.catch(() => {});
+    chain = chain.then(() => code).then(
+      t => desc.set.call(el, URL.createObjectURL(new Blob([t + "\n//# sourceURL=" + url], { type: "text/javascript" }))),
+      () => el.dispatchEvent(new Event("error")));
+  }
+  Object.defineProperty(HTMLScriptElement.prototype, "src", { configurable: true, enumerable: true,
+    get() { return desc.get.call(this); }, set(v) { load(this, String(v)); } });
+  Element.prototype.setAttribute = function (n, v) {
+    if (this instanceof HTMLScriptElement && String(n).toLowerCase() === "src") load(this, String(v));
+    else setAttr.call(this, n, v);
+  };
+
+  // Bilder und Töne mit CORS laden, sonst verweigert WebGL die Texturen.
+  for (const [proto, prop] of [[HTMLImageElement.prototype, "src"], [HTMLMediaElement.prototype, "src"]]) {
+    const d = Object.getOwnPropertyDescriptor(proto, prop);
+    Object.defineProperty(proto, prop, { configurable: true, enumerable: true, get: d.get,
+      set(v) { if (!this.crossOrigin && !/^(blob|data):/.test(v)) this.crossOrigin = "anonymous"; d.set.call(this, v); } });
+  }
+  const NativeAudio = window.Audio;
+  window.Audio = function (src) { const a = new NativeAudio(); if (src !== undefined) a.src = src; return a; };
+  window.Audio.prototype = NativeAudio.prototype;
+
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => nativeFetch(typeof input === "string" || input instanceof NativeURL ? local(input) : input, init).then(r =>
+    /\.wasm(\.unityweb)?($|\?)/.test(r.url) && r.ok
+      ? new Response(r.body, { status: 200, headers: { "Content-Type": "application/wasm" } }) : r);
+}
+
+const get = async path => {
+  const r = await fetch(new URL(path, BASE));
+  if (!r.ok) throw new Error(path + ": HTTP " + r.status);
+  return r.text();
+};
+const safe = code => code.replace(/<\/script/gi, "<\\/script");
+
+async function start() {
+  const doc = new DOMParser().parseFromString(await get("index.html"), "text/html");
+  doc.querySelectorAll("base").forEach(e => e.remove());
+  doc.querySelectorAll("[nonce]").forEach(e => e.removeAttribute("nonce"));
+
+  for (const link of doc.querySelectorAll('link[rel="stylesheet"][href]')) {
+    const href = new URL(link.getAttribute("href"), BASE);
+    const css = (await get(href)).replace(/url\((['"]?)(?!data:|https?:)([^)'"]+)\1\)/g,
+      (m, q, p) => 'url("' + new URL(p, href).href + '")');
+    const style = doc.createElement("style");
+    style.textContent = css;
+    link.replaceWith(style);
+  }
+
+  const late = [];
+  for (const s of doc.querySelectorAll("script[src]")) {
+    const src = s.getAttribute("src");
+    s.removeAttribute("src");
+    s.removeAttribute("crossorigin");
+    s.textContent = safe(await get(src).catch(() => ""));  // fehlt schon in der Quelle: überspringen
+    if (s.hasAttribute("defer")) { s.removeAttribute("defer"); late.push(s); }
+  }
+  late.forEach(s => doc.body.appendChild(s));
+
+  const csp = doc.createElement("meta");
+  csp.httpEquiv = "Content-Security-Policy";
+  csp.content = ["default-src 'none'", "base-uri " + BASE,
+    "script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:",
+    "style-src 'unsafe-inline'", "img-src " + BASE + " blob: data:", "media-src " + BASE + " blob: data:",
+    "font-src " + BASE + " blob: data:", "connect-src " + BASE + " blob: data:", "worker-src blob:"].join("; ");
+  const base = doc.createElement("base");
+  base.href = BASE;
+  const first = doc.createElement("script");
+  first.textContent = safe("(" + shim + ")(" + JSON.stringify(BASE) + ',"8-ball-classic-save");');
+  doc.head.prepend(csp, base, first);
+
+  frame.srcdoc = "<!doctype html>" + doc.documentElement.outerHTML;
+  frame.onload = () => { status.remove(); frame.focus(); };
+}
+start().catch(e => { status.textContent = "8 Ball Billiards konnte nicht geladen werden (" + e.message + ")."; });
+</script>
+</body>
+</html>
