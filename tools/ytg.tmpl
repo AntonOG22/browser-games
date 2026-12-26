@@ -67,7 +67,7 @@ function shim(BASE, KEY) {
     storage: loose({ getItem: k => store() && store().getItem(KEY + k), setItem: (k, v) => store() && store().setItem(KEY + k, v) }) });
   window.GAMESNACKS = loose({ isAudioEnabled: () => true, subscribeToAudioUpdates: () => {} });
   // Poki- und CrazyGames-Attrappe: fest gesetzt, damit Platzhalter im Spiel sie nicht ersetzen.
-  const sdk = own => new Proxy(own, { get: (t, k) => k in t ? t[k] : typeof k === "string" && k !== "then" ? () => ok() : undefined });
+  const sdk = own => new Proxy(own, { set: () => true, defineProperty: () => true, deleteProperty: () => true, get: (t, k) => k in t ? t[k] : typeof k === "string" && k !== "then" ? () => ok() : undefined });
   const lock = (name, value) => Object.defineProperty(window, name, { configurable: false, get: () => value, set() {} });
   lock("PokiSDK", sdk({ init: ok, rewardedBreak: yes, commercialBreak: ok, getURLParam: () => "", isAdBlocked: () => false, shareableURL: () => Promise.resolve("") }));
   lock("CrazyGames", { SDK: sdk({ init: ok, getEnvironment: () => Promise.resolve("disabled"),
