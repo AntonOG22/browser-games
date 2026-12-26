@@ -51,6 +51,21 @@ function shim(BASE, KEY) {
       onAudioEnabledChange: off, onPause: off, onResume: off }
   };
   window.ytgamehelper = { myConsoleLog() {} };
+  // GameSnacks- und H5-Games-Ads-Attrappe: Belohnung sofort, keine Werbung.
+  const adBreak = (o = {}) => {
+    const done = () => { o.adViewed && o.adViewed(); };
+    if (o.beforeAd) o.beforeAd();
+    if (o.type === "reward") o.beforeReward ? o.beforeReward(done) : done();
+    if (o.afterAd) o.afterAd();
+    if (o.adBreakDone) o.adBreakDone({ breakStatus: "viewed" });
+    return Promise.resolve(true);
+  };
+  const loose = o => new Proxy(o, { get: (t, k) => k in t ? t[k] : () => {} });
+  window.adBreak = adBreak; window.adConfig = o => { o && o.onReady && o.onReady(); };
+  window.GameSnacks = loose({ game: loose({}), score: loose({}), ad: loose({ break: adBreak }),
+    audio: loose({ isEnabled: () => true, subscribe: off() }),
+    storage: loose({ getItem: k => store() && store().getItem(KEY + k), setItem: (k, v) => store() && store().setItem(KEY + k, v) }) });
+  window.GAMESNACKS = loose({ isAudioEnabled: () => true, subscribeToAudioUpdates: () => {} });
   window.open = () => null;
   if (navigator.sendBeacon) navigator.sendBeacon = () => true;
 
