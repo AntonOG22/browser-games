@@ -430,5 +430,53 @@
       "#7a4a1e"
     ],
     "description": "Schiebe die Punkte so, dass sich keine Verbindungslinien mehr kreuzen."
+  },
+  {
+    "id": "reversi",
+    "title": "Reversi",
+    "url": "#/play/reversi",
+    "category": "Denken",
+    "image": "reversi.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Lege Steine so, dass möglichst viele des Gegners umschlossen werden. Wer am Ende die meisten Steine hat, gewinnt."
+  },
+  {
+    "id": "snake",
+    "title": "Snake",
+    "url": "#/play/snake",
+    "category": "Geschicklichkeit",
+    "image": "snake.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Steuere die Schlange mit WASD oder den Pfeiltasten, friss die Punkte und wachse, ohne gegen dich selbst zu stoßen."
+  },
+  {
+    "id": "dino-jumping",
+    "title": "Dino Jumping",
+    "url": "#/play/dino-jumping",
+    "category": "Geschicklichkeit",
+    "image": "dino-jumping.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Lauf mit dem Dino so weit wie möglich und spring über die Hindernisse."
+  },
+  {
+    "id": "chrome-dino",
+    "title": "Chrome Dino",
+    "url": "#/play/chrome-dino",
+    "category": "Geschicklichkeit",
+    "image": "chrome-dino.jpg",
+    "colors": [
+      "#f7ecd6",
+      "#7a4a1e"
+    ],
+    "description": "Die Offline-Dino-Runde aus Chrome: Spring über Kakteen und duck dich unter Vögeln."
   }
 ]

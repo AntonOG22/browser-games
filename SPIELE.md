@@ -1,6 +1,6 @@
 # Spiele für Moki: Prüfungen
 
-Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen und ohne Fehler geprüft: 36 (davon noch nicht bespielt).**
+Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen und ohne Fehler geprüft: 40 (davon noch nicht bespielt).**
 
 ## Tabelle
 
@@ -42,6 +42,10 @@ Stand: 26.12.2026. Ziel laut Auftrag sind 100 geprüfte Spiele. **Bisher geladen
 | 34 | unequal | unequal | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen (Desktop und 390 px). |
 | 35 | unruly | unruly | Denken | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen (Desktop und 390 px). |
 | 36 | untangle | untangle | Geschicklichkeit | MIT (Edmunds, Tatham) | ca. 0,8 MB | geladen, Brett gesehen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Keine Fehler, keine fremden Anfragen (Desktop und 390 px). |
+| 37 | reversi | reversi | Denken | MIT | ca. 0,1 bis 0,3 MB | geladen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop und Handy geladen, Brett gesehen. Service Worker entfernt. Nicht bespielt. |
+| 38 | snake | snake | Geschicklichkeit | MIT | ca. 0,1 bis 0,3 MB | geladen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop und Handy geladen, Spielfeld gesehen. Nicht bespielt. |
+| 39 | dino-jumping | dino-jumping | Geschicklichkeit | MIT | ca. 0,1 bis 0,3 MB | geladen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop und Handy geladen, Startbild gesehen. Grafik nicht eindeutig geprüft, nicht bespielt. |
+| 40 | chrome-dino | chrome-dino | Geschicklichkeit | MIT | ca. 0,1 bis 0,3 MB | geladen, nicht bespielt | Layout geladen, nicht bespielt | keine | nicht geprüft | Desktop und Handy geladen, Dino läuft im Startbild. Canvas-Bildquelle auf CORS umgestellt. Nicht bespielt. |
 
 ## Aussortiert
 
