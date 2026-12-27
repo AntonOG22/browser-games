@@ -379,6 +379,7 @@ GAMES.update({'s7-2048': '2048', 's7-6oct': '6 Octagons', 's7-rock-paper-scissor
 GAMES.update({'a-dark-room': 'A Dark Room', 'micropolis': 'Micropolis (SimCity)', 'evolve': 'Evolve', 'antimatter-dimensions': 'Antimatter Dimensions', 'supertuxkart': 'SuperTuxKart'})
 GAMES.update({'hexgl': 'HexGL', 'evolution-of-trust': 'The Evolution of Trust', 'adventures-with-anxiety': 'Adventures with Anxiety'})
 GAMES.update({'untrusted': 'Untrusted', 'hauberk': 'Hauberk', 'onslaught-arena': 'Onslaught Arena'})
+GAMES.update({'space-huggers': 'Space Huggers', 'server-survival': 'Server Survival', 'gridland': 'Gridland'})
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tmpl = open(os.path.join(root, "tools/ytg.tmpl"), encoding="utf-8").read()
 for gid in sys.argv[2:] or GAMES:
