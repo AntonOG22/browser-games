@@ -84,6 +84,10 @@ function shim(BASE, KEY) {
     let fired = false; addEventListener("load", () => fired = true);
     if (d && d.set) Object.defineProperty(window, "onload", { configurable: true, get: () => d.get.call(window),
       set: f => { d.set.call(window, f); if (fired && typeof f === "function") setTimeout(() => f.call(window, new Event("load")), 0); } }); }
+  // Alte Unity-Lader fragen nach (verdecktes OK bzw. confirm) und hängen sonst: automatisch bejahen.
+  window.confirm = () => true;
+  { let ul; Object.defineProperty(window, "UnityLoader", { configurable: true, enumerable: true, get: () => ul,
+      set: v => { ul = v; if (v && v.compatibilityCheck) v.compatibilityCheck = (u, ok) => ok(); } }); }
   window.open = () => null;
   if (navigator.sendBeacon) navigator.sendBeacon = () => true;
 
