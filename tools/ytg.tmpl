@@ -79,6 +79,11 @@ function shim(BASE, KEY) {
   // Audio-Worklets: raw.githubusercontent.com liefert text/plain, deshalb per fetch als Blob laden.
   if (window.Worklet) { const add = Worklet.prototype.addModule; Worklet.prototype.addModule = function (url, opts) {
     return fetch(url).then(r => r.text()).then(t => add.call(this, URL.createObjectURL(new Blob([t], { type: "text/javascript" })), opts)); }; }
+  // Nachgeladene Skripte, die erst danach window.onload setzen (Poki-Lader), trotzdem starten.
+  { const d = Object.getOwnPropertyDescriptor(window, "onload") || Object.getOwnPropertyDescriptor(Window.prototype, "onload");
+    let fired = false; addEventListener("load", () => fired = true);
+    if (d && d.set) Object.defineProperty(window, "onload", { configurable: true, get: () => d.get.call(window),
+      set: f => { d.set.call(window, f); if (fired && typeof f === "function") setTimeout(() => f.call(window, new Event("load")), 0); } }); }
   window.open = () => null;
   if (navigator.sendBeacon) navigator.sendBeacon = () => true;
 
@@ -88,6 +93,8 @@ function shim(BASE, KEY) {
   let chain = Promise.resolve();
   function load(el, value) {
     const url = new URL(String(value).replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/55gms\/assets@[^/]+\/misc\/[^/]+\//, BASE), document.baseURI).href;
+    // Nachgeladenes Werbe-SDK: nicht laden, aber als geladen melden (die Attrappe übernimmt).
+    if (/(poki-sdk|crazygames-sdk)[^\/]*\.js/i.test(url)) { setTimeout(() => el.dispatchEvent(new Event("load")), 0); return; }
     if (!url.startsWith(BASE)) { desc.set.call(el, url); return; }
     const code = fetch(url).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)));
     code.catch(() => {});
@@ -171,7 +178,7 @@ async function start() {
     if (!new URL(src, BASE).href.startsWith(BASE)) { s.remove(); continue; }  // Fremdserver nie laden
     s.removeAttribute("src");
     s.removeAttribute("crossorigin");
-    s.textContent = safe(asIf(new URL(src, BASE).href, await get(src).catch(() => "")));  // fehlt schon in der Quelle: überspringen
+    s.textContent = safe(asIf(new URL(src, BASE).href, (await get(src).catch(() => "")).replace("scripts[scripts.length-1].src", () => JSON.stringify(new URL(src, BASE).href))));  // fehlt schon in der Quelle: überspringen
     if (s.hasAttribute("defer")) { s.removeAttribute("defer"); late.push(s); }
   }
   late.forEach(s => doc.body.appendChild(s));
