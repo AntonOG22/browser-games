@@ -76,6 +76,9 @@ function shim(BASE, KEY) {
     user: sdk({ isUserAccountAvailable: false }) }) });
   // Ladeanzeige von 55gms: nur Attrappe, die Teildateien sind schon zusammengefügt.
   for (const n of ["GameLoader", "GameParts"]) window[n] = new Proxy({}, { get: () => () => {} });
+  // Audio-Worklets: raw.githubusercontent.com liefert text/plain, deshalb per fetch als Blob laden.
+  if (window.Worklet) { const add = Worklet.prototype.addModule; Worklet.prototype.addModule = function (url, opts) {
+    return fetch(url).then(r => r.text()).then(t => add.call(this, URL.createObjectURL(new Blob([t], { type: "text/javascript" })), opts)); }; }
   window.open = () => null;
   if (navigator.sendBeacon) navigator.sendBeacon = () => true;
 
