@@ -170,6 +170,9 @@ async function start() {
     link.replaceWith(style);
   }
 
+  // 55gms legt die Unity-Skripte in eine Vorlage, die erst ein Server-Skript einsetzt: hier selbst einsetzen.
+  const tpl = doc.getElementById("unity-game-scripts");
+  if (tpl) { doc.body.append(...tpl.content.childNodes); tpl.remove(); const w = doc.getElementById("unity-cdn-loading"); if (w) w.remove(); }
   const late = [];
   for (const s of doc.querySelectorAll("script[src]")) {
     const src = own(s.getAttribute("src"));
