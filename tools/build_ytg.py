@@ -380,6 +380,7 @@ GAMES.update({'a-dark-room': 'A Dark Room', 'micropolis': 'Micropolis (SimCity)'
 GAMES.update({'hexgl': 'HexGL', 'evolution-of-trust': 'The Evolution of Trust', 'adventures-with-anxiety': 'Adventures with Anxiety'})
 GAMES.update({'untrusted': 'Untrusted', 'hauberk': 'Hauberk', 'onslaught-arena': 'Onslaught Arena'})
 GAMES.update({'space-huggers': 'Space Huggers', 'server-survival': 'Server Survival', 'gridland': 'Gridland'})
+GAMES.update({'papas-freezeria': "Papa's Freezeria", 'papas-pancakeria': "Papa's Pancakeria", 'papas-scooperia': "Papa's Scooperia", 'papas-sushiria': "Papa's Sushiria", 'papas-cupcakeria': "Papa's Cupcakeria", 'papas-wingeria': "Papa's Wingeria", 'papas-donuteria': "Papa's Donuteria", 'papas-hot-doggeria': "Papa's Hot Doggeria", 'papas-pizzeria': "Papa's Pizzeria", 'papas-taco-mia': "Papa's Taco Mia", 'bloxorz': 'Bloxorz', 'bloons-td-3': 'Bloons TD 3', 'bloons-td-5': 'Bloons TD 5', 'learn-to-fly': 'Learn to Fly', 'unfair-mario': 'Unfair Mario', 'donkey-kong': 'Donkey Kong', 'pac-man': 'Pac-Man'})
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tmpl = open(os.path.join(root, "tools/ytg.tmpl"), encoding="utf-8").read()
 for gid in sys.argv[2:] or GAMES:
