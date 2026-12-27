@@ -225,6 +225,7 @@ GAMES.update({'you-monster': 'You Monster'})
 GAMES.update({'dante': 'Dante'})
 GAMES.update({'dhp': 'Dhp'})
 GAMES.update({'no-pain-no-gain': 'No Pain No Gain'})
+GAMES.update({'stumbleguys': 'Stumbleguys'})
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tmpl = open(os.path.join(root, "tools/ytg.tmpl"), encoding="utf-8").read()
 for gid in sys.argv[2:] or GAMES:
