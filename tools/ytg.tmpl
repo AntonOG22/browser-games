@@ -88,6 +88,12 @@ function shim(BASE, KEY) {
   window.confirm = () => true;
   { let ul; Object.defineProperty(window, "UnityLoader", { configurable: true, enumerable: true, get: () => ul,
       set: v => { ul = v; if (v && v.compatibilityCheck) v.compatibilityCheck = (u, ok) => ok(); } }); }
+  // Worker aus dem Spielordner: Code holen und als Blob starten (fremde Herkunft ist sonst verboten).
+  { const NW = window.Worker; if (NW) window.Worker = function (url, opts) {
+      const u = new URL(url, document.baseURI).href;
+      if (u.startsWith(BASE)) { const x = new XMLHttpRequest(); x.open("GET", u, false); x.send();
+        url = URL.createObjectURL(new Blob([x.responseText], { type: "text/javascript" })); }
+      return new NW(url, opts); }; }
   window.open = () => null;
   if (navigator.sendBeacon) navigator.sendBeacon = () => true;
 
@@ -157,7 +163,7 @@ const get = async path => {
   return r.text();
 };
 // Eingesetzte Skripte behalten ihre Adresse in document.currentScript (webpack u. a. brauchen sie).
-const asIf = (url, code, attrs) => 'Object.defineProperty(document,"currentScript",{configurable:true,get:function(){return{tagName:"SCRIPT",src:' + JSON.stringify(url) + ',getAttribute:function(n){var a=' + JSON.stringify(attrs || {}) + '; return n in a ? a[n] : null}}}});' + code + "\n;delete document.currentScript;\n//# sourceURL=" + url;
+const asIf = (url, code, attrs) => 'Object.defineProperty(document,"currentScript",{configurable:true,get:function(){return{tagName:"SCRIPT",src:' + JSON.stringify(url) + ',hasAttribute:function(n){return n in ' + JSON.stringify(attrs || {}) + '},getAttribute:function(n){var a=' + JSON.stringify(attrs || {}) + '; return n in a ? a[n] : null}}}});' + code + "\n;delete document.currentScript;\n//# sourceURL=" + url;
 const safe = code => code.replace(/<\/script/gi, "<\\/script");
 
 async function start() {
