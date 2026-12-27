@@ -95,6 +95,8 @@ function shim(BASE, KEY) {
     const url = new URL(String(value).replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/55gms\/assets@[^/]+\/misc\/[^/]+\//, BASE), document.baseURI).href;
     // Nachgeladenes Werbe-SDK: nicht laden, aber als geladen melden (die Attrappe übernimmt).
     if (/(poki-sdk|crazygames-sdk)[^\/]*\.js/i.test(url)) { setTimeout(() => el.dispatchEvent(new Event("load")), 0); return; }
+    // Unity-Entpacker: jszip immer aus dem eigenen Spielordner laden.
+    if (/jszip[^?]*\.js/i.test(url) && !url.startsWith(BASE)) return load(el, BASE + "lib/jszip.min.js");
     if (!url.startsWith(BASE)) { desc.set.call(el, url); return; }
     const code = fetch(url).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)));
     code.catch(() => {});
@@ -151,7 +153,7 @@ const get = async path => {
   return r.text();
 };
 // Eingesetzte Skripte behalten ihre Adresse in document.currentScript (webpack u. a. brauchen sie).
-const asIf = (url, code, attrs) => 'Object.defineProperty(document,"currentScript",{configurable:true,get:function(){return{tagName:"SCRIPT",src:' + JSON.stringify(url) + ',getAttribute:function(n){var a=' + JSON.stringify(attrs || {}) + '; return n in a ? a[n] : null}}}});' + code + "\n;delete document.currentScript;";
+const asIf = (url, code, attrs) => 'Object.defineProperty(document,"currentScript",{configurable:true,get:function(){return{tagName:"SCRIPT",src:' + JSON.stringify(url) + ',getAttribute:function(n){var a=' + JSON.stringify(attrs || {}) + '; return n in a ? a[n] : null}}}});' + code + "\n;delete document.currentScript;\n//# sourceURL=" + url;
 const safe = code => code.replace(/<\/script/gi, "<\\/script");
 
 async function start() {
