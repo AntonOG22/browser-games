@@ -246,6 +246,8 @@ GAMES.update({'basketbros-io': 'Basketbros IO'})
 GAMES.update({'idle-cowshed': 'Idle Cowshed'})
 GAMES.update({'free-rider-jumps': 'Free Rider Jumps'})
 GAMES.update({'bitlife': 'Bitlife'})
+GAMES.update({'ducklings-io': 'Ducklings IO'})
+GAMES.update({'mrracer': 'Mrracer'})
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tmpl = open(os.path.join(root, "tools/ytg.tmpl"), encoding="utf-8").read()
 for gid in sys.argv[2:] or GAMES:
