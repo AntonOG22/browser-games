@@ -181,7 +181,7 @@ async function start() {
     if (!new URL(src, BASE).href.startsWith(BASE)) { s.remove(); continue; }  // Fremdserver nie laden
     s.removeAttribute("src");
     s.removeAttribute("crossorigin");
-    s.textContent = safe(asIf(new URL(src, BASE).href, (await get(src).catch(() => "")).replace("scripts[scripts.length-1].src", () => JSON.stringify(new URL(src, BASE).href))));  // fehlt schon in der Quelle: überspringen
+    s.textContent = safe(asIf(new URL(src, BASE).href, (await get(src).catch(() => "")).replace(/master-loader\.js/.test(src) ? /\b([\w$]+)\[\1\.length-1\]\.src\b/g : /(?!)/, () => JSON.stringify(new URL(src, BASE).href))));  // fehlt schon in der Quelle: überspringen
     if (s.hasAttribute("defer")) { s.removeAttribute("defer"); late.push(s); }
   }
   late.forEach(s => doc.body.appendChild(s));
